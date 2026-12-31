@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>SI Player: small apps that watch one thing for you</title>
+  <meta name="description" content="Pick a small app, give it one reading, and it tells you when something changes. Works on your device, even with no signal.">
+  <meta name="theme-color" content="#e8eaed" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-title" content="SI Player">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="msp.skip">Skip to content</a>
+  <header class="top">
+    <b class="mark">SI Player</b>
+    <nav class="tabs" data-i18n-aria-label="msp.nav.label" aria-label="Main menu">
+      <button type="button" data-view="shelf" aria-current="page" data-i18n="msp.nav.shelf">Shelf</button>
+      <button type="button" data-view="store" data-i18n="msp.nav.store">Store</button>
+      <button type="button" data-view="inbox"><span data-i18n="msp.nav.inbox">Inbox</span><em id="inboxCount" hidden></em></button>
+      <button type="button" data-view="you" data-i18n="msp.nav.you">You</button>
+    </nav>
+    <div class="top-end"><span class="net" id="net" role="status"></span><button type="button" class="who" id="acctBtn" hidden>Sign in</button></div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="fail" id="bootFail" role="alert" hidden>
+      <p data-i18n="msp.bootFail">SI Player couldn't start. Reload the page. If it happens again, a file is missing from the site.</p>
+      <p><code id="bootDetail"></code></p>
+      <button type="button" class="btn" id="bootReload" data-i18n="msp.reload">Reload</button>
+    </section>
+
+    <section data-panel="shelf" aria-labelledby="shelfHead">
+      <div class="lead"><h1 id="shelfHead"></h1><p id="shelfSub"></p></div>
+      <div class="band" id="acctBand" hidden>
+        <p><b data-i18n="msp.acct.bandTitle">Braid ID</b><span data-i18n="msp.acct.bandText">Sign in to get your apps on every device.</span></p>
+        <div class="row">
+          <button type="button" class="btn btn-main" data-acct="in" data-i18n="msp.acct.signIn">Sign in</button>
+          <button type="button" class="btn" data-acct="new" data-i18n="msp.acct.create">Create Braid ID</button>
+        </div>
+      </div>
+      <ul class="shelf" id="shelf"></ul>
+      <div class="blank" id="shelfEmpty" hidden>
+        <p data-i18n="msp.shelf.emptyText">Pick an app from the Store, or enter the code your creator sent you.</p>
+        <div class="row">
+          <button type="button" class="btn btn-main" data-view="store" data-i18n="msp.shelf.goStore">Open the Store</button>
+          <button type="button" class="btn" data-code data-i18n="msp.shelf.enterCode">Enter a code</button>
+        </div>
+      </div>
+      <div class="askall" id="askAll">
+        <form id="allForm">
+          <label for="allInput" data-i18n="msp.shelf.askTitle">Ask everything at once</label>
+          <div class="joined">
+            <input id="allInput" maxlength="200" autocomplete="off" data-i18n-placeholder="msp.shelf.askPlaceholder" placeholder="What needs my attention?">
+            <button type="submit" class="btn btn-main" data-i18n="msp.shelf.ask">Ask</button>
+          </div>
+        </form>
+        <div id="allAnswer" aria-live="polite" hidden><h2 id="allHead"></h2><p id="allBody"></p><ul id="allList" class="plain"></ul></div>
+      </div>
+    </section>
+
+    <section data-panel="store" aria-labelledby="storeHead" hidden>
+      <div class="lead"><h1 id="storeHead" data-i18n="msp.store.title">Pick what to watch.</h1><p data-i18n="msp.store.sub">Each app follows one reading and learns its normal. Free for 7 days.</p></div>
+      <ul class="covers" id="storeList"></ul>
+      <div class="made">
+        <h2 data-i18n="msp.store.custom">Want one made for you?</h2>
+        <p data-i18n="msp.store.customText">Tell the creator what you need watched. They build it, test it and send you a code.</p>
+        <button type="button" class="btn btn-main" data-request data-i18n="msp.store.customBtn">Request an app</button>
+      </div>
+    </section>
+
+    <section data-panel="app" class="open" aria-labelledby="appName" hidden>
+      <div class="stage" id="stage">
+        <button type="button" class="back" id="appBack" data-i18n="msp.app.back">Back to shelf</button>
+        <div class="stage-dial" id="appDial"></div>
+        <div class="stage-text">
+          <h1 id="appName"></h1>
+          <p class="value"><strong id="appValue"></strong><span id="appMetric"></span></p>
+          <p class="line" id="appLine"></p>
+        </div>
+        <div class="lookback">
+          <label for="lookBack" data-i18n="msp.app.look">Look back</label>
+          <input type="range" id="lookBack" min="0" max="71" value="71">
+          <output for="lookBack" id="lookOut"></output>
+        </div>
+      </div>
+      <div class="notes">
+        <div class="plan" id="appPlan" hidden><p id="appPlanText"></p><button type="button" class="btn btn-main" id="appPlanBtn"></button></div>
+        <dl class="facts" id="appFacts">
+          <div><dt data-i18n="msp.app.limitIn">Reaches your limit</dt><dd id="fLimit"></dd></div>
+          <div><dt data-i18n="msp.app.next">Expected in 24 hours</dt><dd id="fNext"></dd></div>
+          <div><dt data-i18n="msp.app.last">Last reading</dt><dd id="fLast"></dd></div>
+        </dl>
+        <section class="block" id="askBlock">
+          <h2 data-i18n="msp.app.askTitle">Ask it</h2>
+          <ol class="talk" id="askLog" aria-live="polite"></ol>
+          <div class="chips" id="askChips"></div>
+          <form id="askForm" class="joined">
+            <label class="sr" for="askInput" data-i18n="msp.app.askLabel">Your question</label>
+            <input id="askInput" maxlength="200" autocomplete="off" data-i18n-placeholder="msp.app.askPlaceholder" placeholder="Ask in your own words">
+            <button type="submit" class="btn btn-main" data-i18n="msp.shelf.ask">Ask</button>
+          </form>
+        </section>
+        <section class="block" id="dataBlock">
+          <h2 data-i18n="msp.app.dataTitle">Give it readings</h2>
+          <div id="phoneRow" hidden><button type="button" class="btn btn-main" id="phoneBtn"></button><p class="small" data-i18n="msp.app.phoneText">Uses this device's own sensor while the app is open. Only the numbers are kept.</p></div>
+          <form id="typeForm" novalidate><label for="typeInput" id="typeLabel"></label><div class="joined"><input id="typeInput" inputmode="decimal" autocomplete="off"><button type="submit" class="btn" data-i18n="msp.app.add">Add reading</button></div></form>
+          <form id="feedForm" novalidate><label for="feedInput" data-i18n="msp.app.feed">Or connect a web address</label><div class="joined"><input id="feedInput" type="url" inputmode="url" placeholder="https://" autocomplete="off"><button type="submit" class="btn" data-i18n="msp.app.connect">Connect</button></div></form>
+          <p class="note" id="dataMsg" role="status"></p>
+          <button type="button" class="link" id="sampleBtn" data-i18n="msp.app.useSample">Go back to sample readings</button>
+        </section>
+        <section class="block" id="alertBlock">
+          <h2 data-i18n="msp.app.alertsTitle">When to speak up</h2>
+          <label class="check"><input type="checkbox" id="alertOn"><span data-i18n="msp.app.alertsOn">Alert me</span></label>
+          <label for="alertLevel" data-i18n="msp.app.level">Alert me when</label>
+          <select id="alertLevel">
+            <option value="WARN" data-i18n="msp.app.levelWarn">It passes the limit</option>
+            <option value="ADVISE" data-i18n="msp.app.levelAdvise">It will pass the limit within a day</option>
+            <option value="INFORM" data-i18n="msp.app.levelInform">Anything unusual happens</option>
+          </select>
+          <form id="warnForm" novalidate><label for="warnInput" id="warnLabel"></label><div class="joined"><input id="warnInput" inputmode="decimal" autocomplete="off"><button type="submit" class="btn" data-i18n="msp.app.save">Save</button></div></form>
+          <button type="button" class="btn" id="notifyBtn" data-i18n="msp.app.notify">Show alerts on this device</button>
+          <p class="small" data-i18n="msp.app.alertsNote">Alerts need SI Player open.</p>
+        </section>
+        <section class="block">
+          <h2 data-i18n="msp.app.manage">This app</h2>
+          <form id="renameForm"><label for="renameInput" data-i18n="msp.app.name">Name</label><div class="joined"><input id="renameInput" maxlength="60" autocomplete="off" required><button type="submit" class="btn" data-i18n="msp.app.save">Save</button></div></form>
+          <div class="row"><button type="button" class="btn btn-main" id="updateBtn" hidden></button><button type="button" class="btn btn-risk" id="removeBtn" data-i18n="msp.app.remove">Remove app</button></div>
+        </section>
+      </div>
+    </section>
+
+    <section data-panel="inbox" class="narrow" aria-labelledby="inboxHead" hidden>
+      <div class="lead"><h1 id="inboxHead" data-i18n="msp.inbox.title">Inbox</h1></div>
+      <div class="blank" id="inboxEmpty" hidden><h2 data-i18n="msp.inbox.empty">Nothing to tell you.</h2><p data-i18n="msp.inbox.emptyText">Your apps write here when a reading changes. Replies from your creator land here too.</p></div>
+      <ol class="mail" id="inboxList"></ol>
+      <button type="button" class="btn" id="inboxClear" data-i18n="msp.inbox.clear">Clear all</button>
+      <section id="reqBlock" hidden><h2 data-i18n="msp.req.list">Your requests</h2><ul class="mail" id="reqList"></ul></section>
+    </section>
+
+    <section data-panel="you" class="narrow" aria-labelledby="youHead" hidden>
+      <div class="lead"><h1 id="youHead" data-i18n="msp.you.title">You</h1></div>
+      <section class="block" id="acctOut">
+        <h2 data-i18n="msp.acct.bandTitle">Braid ID</h2><p data-i18n="msp.acct.outText">Sign in to keep the same apps and readings on every device. You can use SI Player without it.</p>
+        <div class="row"><button type="button" class="btn btn-main" data-acct="in" data-i18n="msp.acct.signIn">Sign in</button><button type="button" class="btn" data-acct="new" data-i18n="msp.acct.create">Create Braid ID</button></div>
+      </section>
+      <section class="block" id="acctIn" hidden>
+        <h2 id="acctName"></h2>
+        <div class="idline"><code id="acctId"></code><button type="button" class="link" data-copy-id data-i18n="msp.acct.copy">Copy ID</button></div>
+        <p class="small" id="acctState" role="status"></p>
+        <div class="row"><button type="button" class="btn" id="acctSync" data-i18n="msp.acct.syncBtn">Save now</button><button type="button" class="btn" id="acctOutBtn" data-i18n="msp.acct.signOut">Sign out</button><button type="button" class="btn btn-risk" id="acctDelete" data-i18n="msp.acct.delete">Delete Braid ID</button></div>
+      </section>
+      <section class="block"><h2 data-i18n="msp.you.codeTitle">Have a code?</h2><p data-i18n="msp.you.codeText">Unlock an app your creator made for you.</p><button type="button" class="btn btn-main" data-code data-i18n="msp.shelf.enterCode">Enter a code</button></section>
+      <section class="block"><h2 data-i18n="msp.you.install">Put it on your home screen</h2><p data-i18n="msp.you.installText">It opens like any other app and keeps working with no signal.</p><button type="button" class="btn" id="installBtn" data-i18n="msp.you.installBtn">Install SI Player</button><p class="note" id="installMsg" role="status"></p></section>
+      <section class="block"><h2 id="lookHead" data-i18n="msp.you.look">Appearance</h2><div class="pick" role="group" aria-labelledby="lookHead"><button type="button" data-look="auto" data-i18n="msp.you.auto">Match device</button><button type="button" data-look="light" data-i18n="msp.you.light">Light</button><button type="button" data-look="dark" data-i18n="msp.you.dark">Dark</button></div></section>
+      <section class="block"><h2 data-i18n="msp.you.backup">Move to another device</h2><p data-i18n="msp.you.backupText">Save your apps and readings to a file, then restore it on the other device. Files from the older BraidMesh SI Player work too.</p><div class="row"><button type="button" class="btn" id="backupBtn" data-i18n="msp.you.download">Download backup</button><input class="sr" type="file" id="restoreInput" accept=".json,application/json"><label class="btn" for="restoreInput" data-i18n="msp.you.restore">Restore backup</label></div></section>
+      <section class="block">
+        <h2 data-i18n="msp.you.more">More from BraidMesh</h2><p data-i18n="msp.you.moreText">These open on braidmesh.com and need a signal.</p>
+        <div class="row"><a class="btn" href="https://www.braidmesh.com/fleet.html" target="_blank" rel="noopener" data-i18n="msp.you.fleet">Fleet Dashboard</a><a class="btn" href="https://www.braidmesh.com/blind_relay.html" target="_blank" rel="noopener" data-i18n="msp.you.relay">Blind Relay Lab</a></div>
+      </section>
+      <p class="foot"><a href="privacy.html" data-i18n="msp.you.privacy">Privacy</a><span data-i18n="msp.you.by">Made by BraidMesh</span></p>
+    </section>
+  </main>
+
+  <dialog id="itemDialog" class="item" aria-labelledby="itemName">
+    <div class="item-art" id="itemArt"></div>
+    <div class="item-text">
+      <h2 id="itemName"></h2><p id="itemWhat"></p><p class="small" id="itemHow"></p><p id="itemPlan"></p>
+      <div class="stack">
+        <button type="button" class="btn btn-main" id="itemTry" data-i18n="msp.item.try">Start free trial</button>
+        <button type="button" class="btn btn-main" id="itemOpen" data-i18n="msp.item.open">Open</button>
+        <button type="button" class="btn" id="itemBuy"></button>
+        <button type="button" class="btn" id="itemRequest" data-i18n="msp.item.request">Request from creator</button>
+        <button type="button" class="btn" id="itemCode" data-i18n="msp.item.code">Enter a code</button>
+      </div>
+      <p class="note" id="itemMsg" role="status"></p>
+      <button type="button" class="link" data-close data-i18n="msp.close">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="codeDialog" aria-labelledby="codeHead">
+    <form id="codeForm" novalidate>
+      <h2 id="codeHead" data-i18n="msp.code.title">Enter your code</h2><p data-i18n="msp.code.text">It looks like BM-ABCD-2345. Your creator sends it to you.</p>
+      <label for="codeInput" data-i18n="msp.code.label">Code</label><input id="codeInput" class="codebox" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <p class="note" id="codeMsg" role="status"></p>
+      <div class="row"><button type="submit" class="btn btn-main" id="codeSend" data-i18n="msp.code.unlock">Unlock</button><button type="button" class="btn" data-close data-i18n="msp.close">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="acctDialog" aria-labelledby="acctHead-in">
+    <form id="acct-in" novalidate>
+      <h2 id="acctHead-in" data-i18n="msp.acct.inTitle">Sign in with Braid ID</h2><p data-i18n="msp.acct.inText">Apps already on this device are added to your Braid ID.</p>
+      <label for="inId" data-i18n="msp.acct.id">Braid ID</label><input id="inId" class="codebox" maxlength="16" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="BID-XXXX-XXXX">
+      <label for="inPass" data-i18n="msp.acct.pass">Passphrase</label><input id="inPass" type="password" autocomplete="current-password">
+      <p class="note" id="inMsg" role="status"></p>
+      <div class="row"><button type="submit" class="btn btn-main" id="inSend" data-i18n="msp.acct.signIn">Sign in</button><button type="button" class="btn" data-close data-i18n="msp.close">Close</button></div>
+      <button type="button" class="link" data-acct="new" data-i18n="msp.acct.toNew">New here? Create a Braid ID</button>
+    </form>
+    <form id="acct-new" novalidate hidden>
+      <h2 id="acctHead-new" data-i18n="msp.acct.newTitle">Create your Braid ID</h2><p data-i18n="msp.acct.newText">Your apps are locked with your passphrase before they're saved online. We can't read them, and we can't reset a lost passphrase.</p>
+      <label for="newName" data-i18n="msp.acct.name">Your name or business</label><input id="newName" maxlength="60" autocomplete="name">
+      <label for="newId" data-i18n="msp.acct.newId">Your Braid ID, used to sign in</label><input id="newId" class="codebox" autocomplete="username" readonly>
+      <label for="newPass" data-i18n="msp.acct.newPass">Passphrase, 8 characters or more</label><input id="newPass" type="password" autocomplete="new-password">
+      <label for="newPass2" data-i18n="msp.acct.again">Passphrase again</label><input id="newPass2" type="password" autocomplete="new-password">
+      <p class="note" id="newMsg" role="status"></p>
+      <div class="row"><button type="submit" class="btn btn-main" id="newSend" data-i18n="msp.acct.create">Create Braid ID</button><button type="button" class="btn" data-close data-i18n="msp.close">Close</button></div>
+      <button type="button" class="link" data-acct="in" data-i18n="msp.acct.toIn">Already have one? Sign in</button>
+    </form>
+    <div id="acct-done" class="stack" hidden>
+      <h2 id="acctHead-done" data-i18n="msp.acct.doneTitle">Save your Braid ID</h2><p data-i18n="msp.acct.doneText">You need this and your passphrase to sign in on another device. Write it down or take a screenshot.</p>
+      <p class="bigid" id="doneId"></p>
+      <div class="row"><button type="button" class="btn btn-main" data-copy-id data-i18n="msp.acct.copy">Copy ID</button><button type="button" class="btn" data-close data-i18n="msp.acct.saved">I've saved it</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="reqDialog" aria-labelledby="reqHead">
+    <form id="reqForm" novalidate>
+      <h2 id="reqHead" data-i18n="msp.req.title">Request from creator</h2><p id="reqFor"></p>
+      <label for="reqText" data-i18n="msp.req.text">What should it watch?</label><textarea id="reqText" rows="4" maxlength="1500"></textarea>
+      <label for="reqContact" data-i18n="msp.req.contact">Email or phone</label><input id="reqContact" maxlength="120" autocomplete="email">
+      <label for="reqName" data-i18n="msp.req.name">Your name</label><input id="reqName" maxlength="60" autocomplete="name">
+      <p class="note" id="reqMsg" role="status"></p>
+      <div class="row"><button type="submit" class="btn btn-main" id="reqSend" data-i18n="msp.req.send">Send request</button><button type="button" class="btn" data-close data-i18n="msp.close">Close</button></div>
+    </form>
+  </dialog>
+
+  <p class="toast" id="toast" role="status" hidden></p>
+  <script type="module" src="boot.js"></script>
+</body>
+</html>
