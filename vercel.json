@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/:file(i18n|runtime_storage|player_runtime|player_brain|player_ask|player_extras|player_delivery|player_cloud|si_core|si_kind|si_sources|sil_engine|sil_lang|foundry_data|foundry_feed).js",
+      "destination": "https://www.braidmesh.com/:file.js"
+    },
+    { "source": "/locales/en.json", "destination": "https://www.braidmesh.com/locales/en.json" }
+  ],
+  "headers": [
+    { "source": "/site.webmanifest", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] }
+  ]
+}
