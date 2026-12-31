@@ -1,10 +1,9 @@
-// The one setting for this site: the address of your BraidMesh site, exactly as the
-// browser shows it, with no slash at the end. braidmesh.com opens as www.braidmesh.com,
-// so the www one is used here and in vercel.json (2 places).
-export const BRAIDMESH = 'https://www.braidmesh.com';
+// SI Player and its API are deployed from the same Vercel project.
+// Keeping the API same-origin works on the production domain, Vercel previews,
+// and avoids depending on the older BraidMesh deployment.
+export const BRAIDMESH = window.location.origin;
 
-const ready = /^https:\/\/[a-z0-9.-]+\/*$/.test(BRAIDMESH); // false until the address is filled in
-globalThis.SI_PLAYER_API = ready ? `${BRAIDMESH.replace(/\/+$/, '')}/` : '';
+globalThis.SI_PLAYER_API = `${window.location.origin}/`;
 globalThis.SI_PLAYER_HOME = window.location.origin + window.location.pathname;
 
 // App store versions open the site with ?app=android or ?app=ios. Card checkout is hidden there,
