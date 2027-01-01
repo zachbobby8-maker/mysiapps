@@ -146,6 +146,14 @@ input:not([type="checkbox"], [type="range"], [type="file"]), select, textarea { 
 .privacy-callout span { color: var(--dim); font-size: .92rem; }
 .learning-settings .check { border-top: 1px solid var(--rule); padding-top: var(--s2); }
 .learning-settings .btn:disabled { opacity: .45; }
+.device-card { padding: var(--s3); background: var(--sheet); border-radius: var(--corner); }
+.device-facts { margin-top: var(--s1); }
+.device-facts dd { max-width: 58%; overflow-wrap: anywhere; }
+.device-models { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.device-models li { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.device-models li span { color: var(--dim); }
+.device-models li strong { text-align: right; }
+.device-card .btn { justify-self: start; }
 .talk { display: grid; gap: var(--s2); max-height: 360px; overflow: auto; }
 .talk li { max-width: 88%; padding: 10px 14px; border-radius: var(--corner); background: var(--sheet); justify-self: start; }
 .talk .me { justify-self: end; background: var(--ink); color: var(--room); }
