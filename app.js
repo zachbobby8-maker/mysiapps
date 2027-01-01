@@ -1,6 +1,6 @@
 // SI Player: the shelf of apps, one open app, the inbox and settings.
-import './config.js';
-import { loadWords, t } from './words.js';
+import './config.js?v=2';
+import { loadWords, t } from './words.js?v=2';
 import { getRuntimeStorage } from '../runtime_storage.js';
 import { viewOf, tick, refreshLive, simOf, warnOf, metricName, fmtMetric, fmtHours, insightLine, forgetApp, setFeedListener, snapshotFeed, restoreFeed, addReading, STATE_RANK } from '../player_runtime.js?v=5';
 import { answer, SUGGESTIONS, suggestion } from '../player_ask.js?v=5';
