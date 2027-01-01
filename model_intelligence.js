@@ -1,7 +1,7 @@
 // Local model transparency and consent-aware exports for SI Player.
 // This module never uploads readings. It only creates files after the person asks.
 import { t } from './words.js';
-import { signDoc, download } from '../si_passport.js';
+import { signDoc, download } from './si_passport.js?v=2';
 
 const MODEL_KEYS = ['persist', 'ma', 'ar', 'nano', 'hsi1', 'hsi2', 'chiral'];
 const safe = (value, fallback = null) => Number.isFinite(value) ? value : fallback;
