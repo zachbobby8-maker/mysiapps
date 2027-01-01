@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-  <link rel="stylesheet" href="app.css?v=8-model-learning">
+  <link rel="stylesheet" href="app.css?v=9-devices-learning">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="msp.skip">Skip to content</a>
@@ -24,6 +24,7 @@
       <button type="button" data-view="store" data-i18n="msp.nav.store">Store</button>
       <button type="button" data-view="plan">Plan</button>
       <button type="button" data-view="inbox"><span data-i18n="msp.nav.inbox">Inbox</span><em id="inboxCount" hidden></em></button>
+      <button type="button" data-view="devices" data-i18n="msp.nav.devices">Devices</button>
       <button type="button" data-view="you" data-i18n="msp.nav.you">You</button>
     </nav>
     <div class="top-end"><span class="net" id="net" role="status"></span><button type="button" class="who" id="acctBtn" hidden>Sign in</button></div>
@@ -183,6 +184,33 @@
       <section id="reqBlock" hidden><h2 data-i18n="msp.req.list">Your requests</h2><ul class="mail" id="reqList"></ul></section>
     </section>
 
+    <section data-panel="devices" class="narrow" aria-labelledby="devicesHead" hidden>
+      <div class="lead"><h1 id="devicesHead" data-i18n="msp.devices.title">Devices and shared learning</h1><p data-i18n="msp.devices.lede">This is the device doing the local learning. Link another device for sealed messages, and send summary reports only when you opt in.</p></div>
+      <section class="block device-card">
+        <h2 data-i18n="msp.devices.thisDevice">This device</h2>
+        <dl class="facts device-facts">
+          <div><dt data-i18n="msp.devices.deviceId">Device ID</dt><dd id="deviceIdReadout">—</dd></div>
+          <div><dt data-i18n="msp.devices.browser">Browser storage</dt><dd id="deviceStorageReadout">—</dd></div>
+          <div><dt data-i18n="msp.net.on">Online</dt><dd id="deviceNetworkReadout">—</dd></div>
+        </dl>
+      </section>
+      <section class="block device-card">
+        <h2 data-i18n="msp.devices.connectTitle">Link another device</h2>
+        <p data-i18n="msp.devices.connectText">Use Braid Link to pair your own devices. Raw readings stay here; the link carries sealed messages and signed passports.</p>
+        <a class="btn btn-main" href="https://www.braidmesh.com/blind_relay_link.html" target="_blank" rel="noopener" data-i18n="msp.devices.connect">Connect another device</a>
+      </section>
+      <section class="block device-card">
+        <h2 data-i18n="msp.devices.reportTitle">Shared learning contribution</h2>
+        <p data-i18n="msp.devices.reportText">With consent, SI Player sends model metrics and aggregate statistics to BraidMesh. It never sends raw readings.</p>
+        <div class="row"><button type="button" class="btn btn-main" id="deviceReportBtn" data-i18n="msp.devices.send">Send an opted-in report now</button><button type="button" class="btn" id="deviceModelBtn" data-i18n="msp.devices.refresh">Check for latest models</button></div>
+        <p class="note" id="deviceMsg" role="status" aria-live="polite"></p>
+      </section>
+      <section class="block device-card">
+        <h2 data-i18n="msp.devices.latestTitle">Latest approved model</h2>
+        <ul class="device-models" id="deviceModels"></ul>
+      </section>
+    </section>
+
     <section data-panel="you" class="narrow" aria-labelledby="youHead" hidden>
       <div class="lead"><h1 id="youHead" data-i18n="msp.you.title">You</h1></div>
       <section class="block" id="acctOut">
@@ -283,6 +311,6 @@
   </dialog>
 
   <p class="toast" id="toast" role="status" hidden></p>
-  <script type="module" src="boot.js"></script>
+  <script type="module" src="boot.js?v=2-devices-learning"></script>
 </body>
 </html>
