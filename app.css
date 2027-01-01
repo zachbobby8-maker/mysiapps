@@ -123,12 +123,59 @@ input:not([type="checkbox"], [type="range"], [type="file"]), select, textarea { 
 .block { display: grid; gap: var(--s2); min-width: 0; }
 .block > .btn { justify-self: start; }
 .narrow .block { padding: var(--s3) 0; border-top: 1px solid var(--rule); }
+.how { border-block: 1px solid var(--rule); }
+.how summary { min-height: 48px; padding: var(--s2) 0; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+.how .facts dt { flex: 0 1 40%; }
+.how .facts dd { flex: 1; }
+.how .small { padding: var(--s2) 0 var(--s3); }
 .talk { display: grid; gap: var(--s2); max-height: 360px; overflow: auto; }
 .talk li { max-width: 88%; padding: 10px 14px; border-radius: var(--corner); background: var(--sheet); justify-self: start; }
 .talk .me { justify-self: end; background: var(--ink); color: var(--room); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .chips button { min-height: 44px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: var(--corner); background: none; text-align: left; }
 .chips button:hover { border-color: var(--ink); }
+
+/* Routine SI */
+.routine-date { color: var(--dim); font-size: .9rem; }
+.routine-tasks { display: grid; gap: var(--s2); }
+.routine-task { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--corner); background: var(--sheet); }
+.routine-task.is-done, .routine-task.is-skipped { opacity: .62; }
+.routine-task.is-skipped .routine-copy strong { text-decoration: line-through; }
+.routine-time { color: var(--cobalt); font-weight: 700; font-variant-numeric: tabular-nums; }
+.routine-copy { display: grid; gap: 3px; min-width: 0; }
+.routine-copy small { color: var(--dim); overflow-wrap: anywhere; }
+.routine-copy em { justify-self: start; color: var(--dim); font-size: .75rem; font-style: normal; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.routine-copy .is-urgent { color: var(--risk); }
+.routine-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s1); }
+.routine-actions .btn { min-height: 40px; padding: 8px 12px; font-size: .85rem; }
+.routine-state { color: var(--forest); font-weight: 700; font-size: .85rem; }
+.routine-empty { padding: var(--s3); border: 1px dashed var(--rule); border-radius: var(--corner); color: var(--dim); }
+.routine-box { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: var(--s3); padding: var(--s3); border-top: 1px solid var(--rule); }
+.routine-label { color: var(--dim); font-size: .9rem; }
+.routine-box strong { flex: 1; font-size: 1.8rem; letter-spacing: -.03em; }
+.routine-track { flex: 1 1 130px; min-width: 120px; height: 10px; overflow: hidden; border-radius: 99px; background: var(--rule); }
+.routine-track i { display: block; height: 100%; border-radius: inherit; background: var(--cobalt); }
+.routine-toolbar { padding: var(--s4) 0 var(--s2); }
+.routine-editor { display: grid; gap: var(--s3); padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--corner); background: var(--sheet); }
+.routine-editor-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.routine-editor-head p, .routine-settings small { color: var(--dim); font-size: .9rem; }
+.routine-edit-row { display: grid; gap: var(--s2); padding: var(--s3) 0; border-top: 1px solid var(--rule); }
+.routine-edit-head { display: flex; justify-content: space-between; gap: var(--s2); }
+.routine-edit-time { color: var(--dim); font-variant-numeric: tabular-nums; }
+.routine-edit-grid { display: grid; gap: var(--s2); }
+.routine-field { display: grid; gap: var(--s1); margin: 0; }
+.routine-field > span, .routine-settings label > span { font-weight: 600; }
+.routine-days { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin: 0; padding: 0; border: 0; }
+.routine-days legend { width: 100%; padding: 0; font-weight: 600; }
+.routine-days label, .routine-check { display: inline-flex; align-items: center; gap: var(--s1); min-height: 38px; margin: 0; font-size: .9rem; }
+.routine-days input, .routine-check input { width: 20px; height: 20px; accent-color: var(--ink); }
+.routine-edit-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.routine-check { flex: 1; }
+.routine-settings { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--rule); }
+.routine-settings label { display: grid; gap: var(--s1); }
+.routine-setting-grid { display: grid; gap: var(--s2); }
+@media (min-width: 640px) { .routine-edit-grid { grid-template-columns: 1fr 150px 1fr 170px; } .routine-field .wide { grid-column: span 1; } .routine-setting-grid { grid-template-columns: 1fr 1fr; align-items: end; } }
+@media (max-width: 620px) { .routine-task { grid-template-columns: 52px 1fr; } .routine-actions { grid-column: 1 / -1; justify-content: flex-start; } .routine-editor-head { display: grid; } }
 
 /* Inbox and settings */
 .narrow { max-width: 680px; margin: 0 auto; }
