@@ -10,6 +10,8 @@ import { startSource } from '../si_sources.js';
 import { TONES, itemOf, packageFor, turnOf } from './catalog.js';
 import { createDial, drawDial, markDial, ageAt } from './dial.js';
 import { renderHow } from './how.js';
+import { renderBrain } from '../player_brain.js?v=2';
+import { policyDefaults, downloadPassport, downloadLearningPacket, policySummary } from './model_intelligence.js?v=1';
 import { initStore, isLocked, daysLeft, openCode, openItem, renderStore, renderRequests, applyUpdate } from './store.js?v=2';
 import { initAccount, keyOf, primeChanges, stampChanges } from './account.js';
 import { initRoutine, normalizeRoutine, render as renderRoutine, tick as tickRoutine } from './routine.js';
@@ -22,7 +24,7 @@ const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).s
 const chats = new Map();
 const tiles = new Map();
 const phone = { id: null, source: null, timer: 0 };
-let lib = { apps: [], inbox: [], requests: [], trials: {}, contact: {}, removed: {}, clearedAt: 0 };
+let lib = { apps: [], inbox: [], requests: [], trials: {}, contact: {}, removed: {}, clearedAt: 0, learningPolicy: policyDefaults() };
 let openId = null;
 let view = 'shelf';
 let bigDial = null;
@@ -77,6 +79,7 @@ function tidy(data) {
     apps, inbox: Array.isArray(data?.inbox) ? data.inbox.filter((m) => m?.id && m.text) : [],
     requests: Array.isArray(data?.requests) ? data.requests : [], trials: data?.trials || {}, contact: data?.contact || {},
     removed: { ...(data?.removed || {}) }, clearedAt: Number(data?.clearedAt) || 0, routine: normalizeRoutine(data?.routine),
+    learningPolicy: policyDefaults(data?.learningPolicy),
   };
 }
 
@@ -186,6 +189,7 @@ function render() {
   if (view === 'plan') renderRoutine();
   if (view === 'app') renderApp();
   if (view === 'inbox') { renderInbox(true); renderRequests(); }
+  if (view === 'you') renderLearningSettings();
   const n = lib.inbox.filter((m) => !m.read).length;
   $('inboxCount').hidden = !n;
   $('inboxCount').textContent = String(n);
@@ -246,7 +250,10 @@ function renderApp() {
   $('appPlanBtn').textContent = t(app.licence === 'sample' ? 'msp.app.start' : 'msp.app.ways');
 
   ['appFacts', 'askBlock', 'howBlock'].forEach((id) => { $(id).hidden = locked; });
-  if (!locked) renderHow(app, v);
+  if (!locked) {
+    renderHow(app, v);
+    renderBrain(v);
+  }
   ['dataBlock', 'alertBlock'].forEach((id) => { $(id).hidden = !usable; });
   $('fLimit').textContent = fmtHours(v.eta);
   $('fNext').textContent = Number.isFinite(v.next) ? fmtMetric(app, v.primary, v.next) : '—';
@@ -270,6 +277,45 @@ function paintLookBack(app, v) {
   const text = back ? t('msp.app.ago', { value: fmtMetric(app, v.primary, list[list.length - 1 - back]), n: back }) : t('msp.app.now');
   $('lookOut').textContent = text;
   slider.setAttribute('aria-valuetext', text);
+}
+
+function renderLearningSettings() {
+  const p = policyDefaults(lib.learningPolicy);
+  $('learnStats').checked = p.stats;
+  $('learnUpdates').checked = p.updates;
+  $('learnPolicy').textContent = policySummary(p);
+  $('packetYouBtn').disabled = !p.stats && !p.updates;
+}
+
+function setLearningPolicy(field, value) {
+  lib.learningPolicy = { ...policyDefaults(lib.learningPolicy), [field]: value, changedAt: Date.now() };
+  save();
+  renderLearningSettings();
+  $('learningMsg').textContent = t('msp.learning.saved');
+}
+
+function packetApp() {
+  return current() || lib.apps.find((a) => !isLocked(a)) || lib.apps[0] || null;
+}
+
+async function exportPassport(app = packetApp(), target = 'learningMsg') {
+  if (!app) { $(target).textContent = t('msp.learning.noApp'); return; }
+  try {
+    $(target).textContent = t('msp.learning.preparing');
+    await downloadPassport(app, look(app), lib.learningPolicy);
+    $(target).textContent = t('msp.learning.passportDone');
+  } catch { $(target).textContent = t('msp.learning.exportFail'); }
+}
+
+async function exportPacket(app = packetApp(), target = 'learningMsg') {
+  if (!app) { $(target).textContent = t('msp.learning.noApp'); return; }
+  const p = policyDefaults(lib.learningPolicy);
+  if (!p.stats && !p.updates) { $(target).textContent = t('msp.learning.needConsent'); return; }
+  try {
+    $(target).textContent = t('msp.learning.preparing');
+    await downloadLearningPacket(app, look(app), p);
+    $(target).textContent = t('msp.learning.packetDone');
+  } catch { $(target).textContent = t('msp.learning.exportFail'); }
 }
 
 function renderChat() {
@@ -459,6 +505,8 @@ function bind() {
     try { ok = (await Notification.requestPermission()) === 'granted'; } catch { /* not supported here */ }
     toast(t(ok ? 'msp.app.notifyOn' : 'msp.app.notifyOff'));
   });
+  $('passportBtn').addEventListener('click', () => exportPassport(current(), 'intelligenceMsg'));
+  $('packetBtn').addEventListener('click', () => exportPacket(current(), 'intelligenceMsg'));
   $('renameForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const name = $('renameInput').value.trim();
@@ -478,6 +526,10 @@ function bind() {
   document.querySelectorAll('.pick [data-look]').forEach((b) => b.addEventListener('click', () => { setLook(b.dataset.look); storage?.setItem(LOOK_KEY, b.dataset.look, { sync: false }); }));
   $('backupBtn').addEventListener('click', () => downloadJSON({ format: 'braidmesh.si-player-backup', version: 1, ...lib }, 'si-player-backup.json'));
   $('restoreInput').addEventListener('change', restoreBackup);
+  $('learnStats').addEventListener('change', (e) => setLearningPolicy('stats', e.target.checked));
+  $('learnUpdates').addEventListener('change', (e) => setLearningPolicy('updates', e.target.checked));
+  $('packetYouBtn').addEventListener('click', () => exportPacket(packetApp()));
+  $('passportYouBtn').addEventListener('click', () => exportPassport(packetApp()));
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
   $('installBtn').addEventListener('click', async () => {
     if (installEvent) { installEvent.prompt(); try { await installEvent.userChoice; } catch { /* closed */ } installEvent = null; return; }
