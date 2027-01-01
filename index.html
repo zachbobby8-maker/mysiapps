@@ -22,6 +22,7 @@
     <nav class="tabs" data-i18n-aria-label="msp.nav.label" aria-label="Main menu">
       <button type="button" data-view="shelf" aria-current="page" data-i18n="msp.nav.shelf">Shelf</button>
       <button type="button" data-view="store" data-i18n="msp.nav.store">Store</button>
+      <button type="button" data-view="plan">Plan</button>
       <button type="button" data-view="inbox"><span data-i18n="msp.nav.inbox">Inbox</span><em id="inboxCount" hidden></em></button>
       <button type="button" data-view="you" data-i18n="msp.nav.you">You</button>
     </nav>
@@ -72,6 +73,24 @@
         <p data-i18n="msp.store.customText">Tell the creator what you need watched. They build it, test it and send you a code.</p>
         <button type="button" class="btn btn-main" data-request data-i18n="msp.store.customBtn">Request an app</button>
       </div>
+    </section>
+
+    <section data-panel="plan" class="narrow" aria-labelledby="planHead" hidden>
+      <div class="lead"><h1 id="planHead">Today's plan</h1><p>Timed tasks, decisions and a small daily signal.</p><p class="routine-date" id="routineDate"></p></div>
+      <ol class="routine-tasks" id="routineTasks"></ol>
+      <section class="routine-box" id="routineWord" aria-label="Daily word"></section>
+      <section class="routine-box" id="routineMovement" aria-label="Movement"></section>
+      <div class="routine-toolbar"><button type="button" class="btn" id="routineEditToggle">Edit routine</button></div>
+      <section class="routine-editor" id="routineEditor" hidden aria-labelledby="routineEditorHead">
+        <div class="routine-editor-head"><div><h2 id="routineEditorHead">Edit routine</h2><p>Set the time, decision and days for each task.</p></div><button type="button" class="btn btn-main" id="routineAdd">Add timed task</button></div>
+        <div id="routineEditorList"></div>
+        <form id="routineSettings" class="routine-settings">
+          <label for="routineWords"><span>Daily words or messages</span><small>One per line</small></label>
+          <textarea id="routineWords" rows="5" placeholder="steady&#10;notice&#10;begin"></textarea>
+          <div class="routine-setting-grid"><label for="routineTarget"><span>Movement target (minutes)</span><input id="routineTarget" type="number" min="1" max="1440" inputmode="numeric"></label><label class="routine-check" for="routineMovementEnable"><input id="routineMovementEnable" type="checkbox"><span>Track movement while SI Player is open</span></label></div>
+          <button type="submit" class="btn btn-main">Save routine settings</button>
+        </form>
+      </section>
     </section>
 
     <section data-panel="app" class="open" aria-labelledby="appName" hidden>
