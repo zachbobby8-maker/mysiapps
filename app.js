@@ -9,8 +9,10 @@ import { downloadJSON } from '../player_delivery.js?v=3';
 import { startSource } from '../si_sources.js';
 import { TONES, itemOf, packageFor, turnOf } from './catalog.js';
 import { createDial, drawDial, markDial, ageAt } from './dial.js';
-import { initStore, isLocked, daysLeft, openCode, openItem, renderStore, renderRequests, applyUpdate } from './store.js';
+import { renderHow } from './how.js';
+import { initStore, isLocked, daysLeft, openCode, openItem, renderStore, renderRequests, applyUpdate } from './store.js?v=2';
 import { initAccount, keyOf, primeChanges, stampChanges } from './account.js';
+import { initRoutine, normalizeRoutine, render as renderRoutine, tick as tickRoutine } from './routine.js';
 
 const KEY = 'siplayer.library.v1';
 const LOOK_KEY = 'siplayer.look';
@@ -74,7 +76,7 @@ function tidy(data) {
   return {
     apps, inbox: Array.isArray(data?.inbox) ? data.inbox.filter((m) => m?.id && m.text) : [],
     requests: Array.isArray(data?.requests) ? data.requests : [], trials: data?.trials || {}, contact: data?.contact || {},
-    removed: { ...(data?.removed || {}) }, clearedAt: Number(data?.clearedAt) || 0,
+    removed: { ...(data?.removed || {}) }, clearedAt: Number(data?.clearedAt) || 0, routine: normalizeRoutine(data?.routine),
   };
 }
 
@@ -181,6 +183,7 @@ function show(next) {
 function render() {
   if (view === 'shelf') renderShelf();
   if (view === 'store') renderStore();
+  if (view === 'plan') renderRoutine();
   if (view === 'app') renderApp();
   if (view === 'inbox') { renderInbox(true); renderRequests(); }
   const n = lib.inbox.filter((m) => !m.read).length;
@@ -206,6 +209,7 @@ function openApp(id) {
   $('alertLevel').value = app.alerts.level;
   $('dataMsg').textContent = '';
   $('askInput').value = '';
+  $('howBlock').open = false;
   $('askChips').replaceChildren(...SUGGESTIONS.slice(0, 5).filter((s) => s !== 'whatif').map((s) => {
     const b = make('button', '', suggestion(app, s));
     b.type = 'button';
@@ -241,7 +245,8 @@ function renderApp() {
   $('appPlanText').textContent = app.licence === 'sample' ? t('msp.app.sampleLine') : tagOf(app, v);
   $('appPlanBtn').textContent = t(app.licence === 'sample' ? 'msp.app.start' : 'msp.app.ways');
 
-  ['appFacts', 'askBlock'].forEach((id) => { $(id).hidden = locked; });
+  ['appFacts', 'askBlock', 'howBlock'].forEach((id) => { $(id).hidden = locked; });
+  if (!locked) renderHow(app, v);
   ['dataBlock', 'alertBlock'].forEach((id) => { $(id).hidden = !usable; });
   $('fLimit').textContent = fmtHours(v.eta);
   $('fNext').textContent = Number.isFinite(v.next) ? fmtMetric(app, v.primary, v.next) : '—';
@@ -489,6 +494,7 @@ function beat() {
   if (document.hidden) return;
   lib.apps.forEach((a) => { if (!isLocked(a)) tick(a); });
   checkAlerts();
+  tickRoutine();
   // The store is still, so only the live screens redraw.
   if (view === 'shelf' || view === 'app') render();
 }
@@ -508,6 +514,7 @@ export async function start() {
   const settle = () => { if (view === 'app' && !current()) show('shelf'); else render(); };
   const shared = { getLib: () => lib, tidy, settle, save, writeNow, toast, newApp, openApp, show, render, post, resetReadings: async (a) => { if (phone.id === a.id) await stopPhone(); forgetApp(a.id); } };
   initAccount(shared).catch((err) => console.warn('Braid ID unavailable', err));
+  initRoutine(shared);
   const store = initStore(shared);
   show('shelf');
   setInterval(beat, 4000);
