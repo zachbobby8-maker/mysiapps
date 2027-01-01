@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=8-model-learning">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="msp.skip">Skip to content</a>
@@ -125,6 +125,27 @@
             <button type="submit" class="btn btn-main" data-i18n="msp.shelf.ask">Ask</button>
           </form>
         </section>
+        <details class="how block" id="howBlock">
+          <summary data-i18n="msp.how.title">How this app predicts</summary>
+          <p class="small" data-i18n="msp.how.note">Seven small models compete on your readings. The winner leads, and a safety gate can fall back when the pattern changes.</p>
+          <dl class="facts how-facts">
+            <div><dt data-i18n="msp.how.using">Method in use</dt><dd id="howMethod"></dd></div>
+            <div><dt data-i18n="msp.how.miss">Recent accuracy</dt><dd id="howMiss"></dd></div>
+            <div><dt data-i18n="msp.how.compare">Compared with guessing no change</dt><dd id="howCompare"></dd></div>
+            <div><dt data-i18n="msp.how.seen">Readings learned from</dt><dd id="howSeen"></dd></div>
+            <div><dt data-i18n="msp.how.data">Based on</dt><dd id="howData"></dd></div>
+          </dl>
+          <div class="brain-status" role="status"><strong id="plBrainStatus"></strong><span id="plBrainGate"></span></div>
+          <h3 data-i18n="siPlayer.brain.tournament">Model tournament</h3>
+          <ul class="brain-models" id="plBrainModels"></ul>
+          <h3 data-i18n="siPlayer.brain.memory">Memory</h3>
+          <dl class="facts brain-memory" id="plBrainMemory"></dl>
+          <div class="row intelligence-actions">
+            <button type="button" class="btn" id="passportBtn" data-i18n="msp.learning.passport">Download signed model passport</button>
+            <button type="button" class="btn" id="packetBtn" data-i18n="msp.learning.packet">Export learning packet</button>
+          </div>
+          <p class="note" id="intelligenceMsg" role="status"></p>
+        </details>
         <section class="block" id="dataBlock">
           <h2 data-i18n="msp.app.dataTitle">Give it readings</h2>
           <div id="phoneRow" hidden><button type="button" class="btn btn-main" id="phoneBtn"></button><p class="small" data-i18n="msp.app.phoneText">Uses this device's own sensor while the app is open. Only the numbers are kept.</p></div>
@@ -173,6 +194,19 @@
         <div class="idline"><code id="acctId"></code><button type="button" class="link" data-copy-id data-i18n="msp.acct.copy">Copy ID</button></div>
         <p class="small" id="acctState" role="status"></p>
         <div class="row"><button type="button" class="btn" id="acctSync" data-i18n="msp.acct.syncBtn">Save now</button><button type="button" class="btn" id="acctOutBtn" data-i18n="msp.acct.signOut">Sign out</button><button type="button" class="btn btn-risk" id="acctDelete" data-i18n="msp.acct.delete">Delete Braid ID</button></div>
+      </section>
+      <section class="block learning-settings" aria-labelledby="learningHead">
+        <h2 id="learningHead" data-i18n="msp.learning.title">Learning and privacy</h2>
+        <p data-i18n="msp.learning.lede">Your SI learns from your readings on this device. Nothing is sent to train shared models unless you choose it.</p>
+        <div class="privacy-callout"><strong data-i18n="msp.learning.localTitle">Local by default</strong><span data-i18n="msp.learning.localText">Raw readings stay on this device. Today there is no automatic upload and no central HSI3 or HSI4 trainer connected to SI Player.</span></div>
+        <label class="check"><input type="checkbox" id="learnStats"><span data-i18n="msp.learning.stats">Allow anonymous learning metrics when the program opens</span></label>
+        <label class="check"><input type="checkbox" id="learnUpdates"><span data-i18n="msp.learning.updates">Allow encrypted model-update contributions for future HSI3 and HSI4 research</span></label>
+        <p class="small" id="learnPolicy" role="status"></p>
+        <div class="row">
+          <button type="button" class="btn btn-main" id="packetYouBtn" data-i18n="msp.learning.packet">Export learning packet</button>
+          <button type="button" class="btn" id="passportYouBtn" data-i18n="msp.learning.passportLatest">Export latest model passport</button>
+        </div>
+        <p class="note" id="learningMsg" role="status"></p>
       </section>
       <section class="block"><h2 data-i18n="msp.you.codeTitle">Have a code?</h2><p data-i18n="msp.you.codeText">Unlock an app your creator made for you.</p><button type="button" class="btn btn-main" data-code data-i18n="msp.shelf.enterCode">Enter a code</button></section>
       <section class="block"><h2 data-i18n="msp.you.install">Put it on your home screen</h2><p data-i18n="msp.you.installText">It opens like any other app and keeps working with no signal.</p><button type="button" class="btn" id="installBtn" data-i18n="msp.you.installBtn">Install SI Player</button><p class="note" id="installMsg" role="status"></p></section>
@@ -241,7 +275,7 @@
     <form id="reqForm" novalidate>
       <h2 id="reqHead" data-i18n="msp.req.title">Request from creator</h2><p id="reqFor"></p>
       <label for="reqText" data-i18n="msp.req.text">What should it watch?</label><textarea id="reqText" rows="4" maxlength="1500"></textarea>
-      <label for="reqContact" data-i18n="msp.req.contact">Email or phone</label><input id="reqContact" maxlength="120" autocomplete="email">
+      <label for="reqContact" data-i18n="msp.req.contact">Email, phone number, or Braid ID</label><input id="reqContact" maxlength="120" autocomplete="off" data-i18n-placeholder="msp.req.contactPlaceholder" placeholder="Email, phone number, or Braid ID">
       <label for="reqName" data-i18n="msp.req.name">Your name</label><input id="reqName" maxlength="60" autocomplete="name">
       <p class="note" id="reqMsg" role="status"></p>
       <div class="row"><button type="submit" class="btn btn-main" id="reqSend" data-i18n="msp.req.send">Send request</button><button type="button" class="btn" data-close data-i18n="msp.close">Close</button></div>
