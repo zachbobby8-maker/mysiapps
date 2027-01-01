@@ -375,3 +375,4 @@ export async function initStore(context) {
   await checkUpdates().catch(() => {});
   setInterval(() => { if (!document.hidden) { syncRequests(); checkPlans(); } }, 5 * 60000);
 }
+
