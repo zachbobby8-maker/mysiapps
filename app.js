@@ -1,6 +1,6 @@
 // SI Player: the shelf of apps, one open app, the inbox and settings.
 import './config.js?v=2';
-import { loadWords, t } from './words.js?v=2';
+import { loadWords, t } from './words.js?v=5';
 import { getRuntimeStorage } from '../runtime_storage.js';
 import { viewOf, tick, refreshLive, simOf, warnOf, metricName, fmtMetric, fmtHours, insightLine, forgetApp, setFeedListener, snapshotFeed, restoreFeed, addReading, STATE_RANK } from '../player_runtime.js?v=5';
 import { answer, SUGGESTIONS, suggestion } from '../player_ask.js?v=5';
@@ -11,7 +11,8 @@ import { TONES, itemOf, packageFor, turnOf } from './catalog.js';
 import { createDial, drawDial, markDial, ageAt } from './dial.js';
 import { renderHow } from './how.js';
 import { renderBrain } from '../player_brain.js?v=2';
-import { policyDefaults, downloadPassport, downloadLearningPacket, policySummary } from './model_intelligence.js?v=1';
+import { policyDefaults, downloadPassport, downloadLearningPacket, policySummary, modelLabel } from './model_intelligence.js?v=1';
+import { createLearningClient } from './learning_cloud.js?v=2';
 import { initStore, isLocked, daysLeft, openCode, openItem, renderStore, renderRequests, applyUpdate } from './store.js?v=2';
 import { initAccount, keyOf, primeChanges, stampChanges } from './account.js';
 import { initRoutine, normalizeRoutine, render as renderRoutine, tick as tickRoutine } from './routine.js';
@@ -31,6 +32,12 @@ let bigDial = null;
 let back = 0; // how many readings back the look-back control points
 let saveTimer = 0;
 let installEvent = null;
+let deviceModelCheckedAt = 0;
+
+const learning = createLearningClient({ storage, onStatus: (key) => {
+  const messages = { sent: 'msp.devices.sent', private: 'msp.devices.private', offline: 'msp.devices.offline', refreshed: 'msp.devices.refreshed', fail: 'msp.devices.fail' };
+  if ($('deviceMsg') && messages[key]) $('deviceMsg').textContent = t(messages[key]);
+} });
 
 const appById = (id) => lib.apps.find((a) => a.id === id);
 const current = () => appById(openId);
@@ -189,6 +196,7 @@ function render() {
   if (view === 'plan') renderRoutine();
   if (view === 'app') renderApp();
   if (view === 'inbox') { renderInbox(true); renderRequests(); }
+  if (view === 'devices') renderDevices();
   if (view === 'you') renderLearningSettings();
   const n = lib.inbox.filter((m) => !m.read).length;
   $('inboxCount').hidden = !n;
@@ -253,6 +261,7 @@ function renderApp() {
   if (!locked) {
     renderHow(app, v);
     renderBrain(v);
+    learning.reportApp(app, v, policyDefaults(lib.learningPolicy)).catch(() => {});
   }
   ['dataBlock', 'alertBlock'].forEach((id) => { $(id).hidden = !usable; });
   $('fLimit').textContent = fmtHours(v.eta);
@@ -287,11 +296,65 @@ function renderLearningSettings() {
   $('packetYouBtn').disabled = !p.stats && !p.updates;
 }
 
+function paintDeviceModels() {
+  const list = $('deviceModels');
+  if (!list) return;
+  const apps = lib.apps.filter((app) => app.licence !== 'sample');
+  const rows = apps.map((app) => {
+    const model = learning.getLatest(app);
+    const li = make('li');
+    li.append(make('span', '', app.name));
+    li.append(make('strong', '', model
+      ? t('msp.devices.latestLine', { name: modelLabel(model.modelId), version: model.version })
+      : t('msp.devices.latestEmpty')));
+    return li;
+  });
+  list.replaceChildren(...(rows.length ? rows : [make('li', '', t('msp.devices.latestEmpty'))]));
+}
+
+function renderDevices() {
+  $('deviceIdReadout').textContent = learning.getDeviceId() || '—';
+  $('deviceStorageReadout').textContent = 'Local';
+  $('deviceNetworkReadout').textContent = t(navigator.onLine === false ? 'msp.net.off' : 'msp.net.on');
+  paintDeviceModels();
+  if (navigator.onLine !== false && Date.now() - deviceModelCheckedAt > 60000) {
+    deviceModelCheckedAt = Date.now();
+    learning.refreshLatest(lib.apps).then(paintDeviceModels).catch(() => {});
+  }
+}
+
+async function sendDeviceReport() {
+  const p = policyDefaults(lib.learningPolicy);
+  if (!p.stats && !p.updates) { $('deviceMsg').textContent = t('msp.devices.private'); return; }
+  if (navigator.onLine === false) { $('deviceMsg').textContent = t('msp.devices.offline'); return; }
+  const button = $('deviceReportBtn');
+  button.disabled = true;
+  $('deviceMsg').textContent = t('msp.devices.sending');
+  let sent = 0;
+  try {
+    for (const app of lib.apps.filter((item) => item.licence !== 'sample' && item.source === 'live')) {
+      const result = await learning.reportApp(app, look(app), p, true);
+      if (!result.skipped) sent += 1;
+    }
+    $('deviceMsg').textContent = t(sent ? 'msp.devices.sent' : 'msp.devices.noData');
+  } catch (err) {
+    $('deviceMsg').textContent = t(err.message === 'offline' ? 'msp.devices.offline' : 'msp.devices.fail');
+  }
+  button.disabled = false;
+}
+
 function setLearningPolicy(field, value) {
   lib.learningPolicy = { ...policyDefaults(lib.learningPolicy), [field]: value, changedAt: Date.now() };
   save();
   renderLearningSettings();
   $('learningMsg').textContent = t('msp.learning.saved');
+  learning.syncConsent(lib, lib.learningPolicy).then(() => {
+    const app = packetApp();
+    if (app?.source === 'live') return learning.reportApp(app, look(app), lib.learningPolicy, true);
+    return null;
+  }).catch(() => {
+    if ($('deviceMsg')) $('deviceMsg').textContent = t('msp.devices.fail');
+  });
 }
 
 function packetApp() {
@@ -528,6 +591,13 @@ function bind() {
   $('restoreInput').addEventListener('change', restoreBackup);
   $('learnStats').addEventListener('change', (e) => setLearningPolicy('stats', e.target.checked));
   $('learnUpdates').addEventListener('change', (e) => setLearningPolicy('updates', e.target.checked));
+  $('deviceReportBtn').addEventListener('click', sendDeviceReport);
+  $('deviceModelBtn').addEventListener('click', async () => {
+    $('deviceModelBtn').disabled = true;
+    await learning.refreshLatest(lib.apps);
+    paintDeviceModels();
+    $('deviceModelBtn').disabled = false;
+  });
   $('packetYouBtn').addEventListener('click', () => exportPacket(packetApp()));
   $('passportYouBtn').addEventListener('click', () => exportPassport(packetApp()));
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
@@ -558,6 +628,8 @@ export async function start() {
   bigDial = createDial();
   $('appDial').append(bigDial.svg);
   await load();
+  try { await learning.init(); } catch { /* local device reports can wait for the browser */ }
+  if (lib.learningPolicy?.stats || lib.learningPolicy?.updates) learning.syncConsent(lib, lib.learningPolicy).catch(() => {});
   setFeedListener((app) => { const snap = snapshotFeed(app.id); if (snap) { app.lastFeed = snap; save(); } });
   lib.apps.forEach((a) => { restoreFeed(a.id, a.lastFeed); a.lastState = look(a).state; });
   primeChanges(lib);
