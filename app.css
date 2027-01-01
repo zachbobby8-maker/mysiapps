@@ -128,6 +128,24 @@ input:not([type="checkbox"], [type="range"], [type="file"]), select, textarea { 
 .how .facts dt { flex: 0 1 40%; }
 .how .facts dd { flex: 1; }
 .how .small { padding: var(--s2) 0 var(--s3); }
+.how > h3 { margin-top: var(--s3); font-size: 1rem; }
+.brain-status { display: grid; gap: 3px; padding: var(--s2) var(--s3); border-left: 4px solid var(--cobalt); background: var(--sheet); }
+.brain-status span { color: var(--dim); font-size: .9rem; }
+.brain-models { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.brain-models li { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.brain-models li span { display: grid; min-width: 0; }
+.brain-models li small { color: var(--dim); }
+.brain-models li em { flex: none; color: var(--dim); font-size: .78rem; font-style: normal; font-weight: 700; text-transform: uppercase; }
+.brain-models li[data-status="champion"] em { color: var(--forest); }
+.brain-models li[data-status="rejected"] { opacity: .62; }
+.brain-memory { margin-top: -1px; }
+.intelligence-actions { padding-top: var(--s2); }
+.learning-settings { background: var(--sheet); padding: var(--s3) !important; border: 0 !important; border-radius: var(--corner); }
+.learning-settings > p { max-width: 56ch; }
+.privacy-callout { display: grid; gap: 3px; padding: var(--s2) var(--s3); border-left: 4px solid var(--forest); background: var(--room); }
+.privacy-callout span { color: var(--dim); font-size: .92rem; }
+.learning-settings .check { border-top: 1px solid var(--rule); padding-top: var(--s2); }
+.learning-settings .btn:disabled { opacity: .45; }
 .talk { display: grid; gap: var(--s2); max-height: 360px; overflow: auto; }
 .talk li { max-width: 88%; padding: 10px 14px; border-radius: var(--corner); background: var(--sheet); justify-self: start; }
 .talk .me { justify-self: end; background: var(--ink); color: var(--room); }
@@ -153,6 +171,9 @@ input:not([type="checkbox"], [type="range"], [type="file"]), select, textarea { 
 .routine-box { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: var(--s3); padding: var(--s3); border-top: 1px solid var(--rule); }
 .routine-label { color: var(--dim); font-size: .9rem; }
 .routine-box strong { flex: 1; font-size: 1.8rem; letter-spacing: -.03em; }
+.routine-movement-copy { display: flex; flex: 1 1 auto; align-items: baseline; gap: .55rem; min-width: 0; }
+.routine-movement-copy strong { flex: 0 0 auto; font-size: 1rem; letter-spacing: normal; }
+.routine-movement-copy span { color: var(--dim); white-space: nowrap; }
 .routine-track { flex: 1 1 130px; min-width: 120px; height: 10px; overflow: hidden; border-radius: 99px; background: var(--rule); }
 .routine-track i { display: block; height: 100%; border-radius: inherit; background: var(--cobalt); }
 .routine-toolbar { padding: var(--s4) 0 var(--s2); }
