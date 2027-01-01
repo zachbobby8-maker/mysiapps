@@ -1,9 +1,9 @@
-// SI Player and its API are deployed from the same Vercel project.
-// Keeping the API same-origin works on the production domain, Vercel previews,
-// and avoids depending on the older BraidMesh deployment.
-export const BRAIDMESH = window.location.origin;
+// SI Player runs on its own domain, while the hosted claim, request and watch
+// endpoints live on the BraidMesh deployment. Keep the API explicit so the
+// standalone player does not accidentally call missing /api routes locally.
+export const BRAIDMESH = 'https://www.braidmesh.com';
 
-globalThis.SI_PLAYER_API = `${window.location.origin}/`;
+globalThis.SI_PLAYER_API = `${BRAIDMESH}/`;
 globalThis.SI_PLAYER_HOME = window.location.origin + window.location.pathname;
 
 // App store versions open the site with ?app=android or ?app=ios. Card checkout is hidden there,
