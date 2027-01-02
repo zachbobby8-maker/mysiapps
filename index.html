@@ -13,16 +13,17 @@
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-  <link rel="stylesheet" href="app.css?v=9-devices-learning">
+  <link rel="stylesheet" href="app.css?v=10-today">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="msp.skip">Skip to content</a>
   <header class="top">
     <b class="mark">SI Player</b>
     <nav class="tabs" data-i18n-aria-label="msp.nav.label" aria-label="Main menu">
-      <button type="button" data-view="shelf" aria-current="page" data-i18n="msp.nav.shelf">Shelf</button>
+      <button type="button" data-view="today" aria-current="page" data-i18n="msp.nav.today">Today</button>
+      <button type="button" data-view="shelf" data-i18n="msp.nav.shelf">My apps</button>
       <button type="button" data-view="store" data-i18n="msp.nav.store">Store</button>
-      <button type="button" data-view="plan">Plan</button>
+      <button type="button" data-view="plan" data-i18n="msp.nav.plan">Plan</button>
       <button type="button" data-view="inbox"><span data-i18n="msp.nav.inbox">Inbox</span><em id="inboxCount" hidden></em></button>
       <button type="button" data-view="devices" data-i18n="msp.nav.devices">Devices</button>
       <button type="button" data-view="you" data-i18n="msp.nav.you">You</button>
@@ -35,6 +36,34 @@
       <p data-i18n="msp.bootFail">SI Player couldn't start. Reload the page. If it happens again, a file is missing from the site.</p>
       <p><code id="bootDetail"></code></p>
       <button type="button" class="btn" id="bootReload" data-i18n="msp.reload">Reload</button>
+    </section>
+
+    <section data-panel="today" class="today-panel" aria-labelledby="todayHead">
+      <div class="lead">
+        <p class="eyebrow" data-i18n="msp.today.eyebrow">YOUR INTELLIGENCE / TODAY</p>
+        <h1 id="todayHead" data-i18n="msp.today.title">Today</h1>
+        <p data-i18n="msp.today.lede">A quick read on what is happening, what is fresh and what deserves your attention.</p>
+      </div>
+      <div class="today-readouts" role="group" data-i18n-aria-label="msp.today.readoutsLabel" aria-label="Today readouts">
+        <article class="today-readout today-readout-main"><span data-i18n="msp.today.statusLabel">Right now</span><strong id="todayStatus">—</strong><p id="todayStatusDetail"></p></article>
+        <article class="today-readout"><span data-i18n="msp.today.attentionLabel">Needs attention</span><strong id="todayAttention">—</strong><p data-i18n="msp.today.attentionHint">Unusual or close to a limit</p></article>
+        <article class="today-readout"><span data-i18n="msp.today.watchingLabel">Watching</span><strong id="todayWatching">—</strong><p data-i18n="msp.today.watchingHint">Apps on your shelf</p></article>
+        <article class="today-readout"><span data-i18n="msp.today.freshLabel">Data freshness</span><strong id="todayFresh">—</strong><p id="todayFreshDetail"></p></article>
+      </div>
+      <section class="setup-card" id="todaySetup" aria-labelledby="todaySetupHead">
+        <div><p class="eyebrow" data-i18n="msp.today.setupEyebrow">FIRST RUN</p><h2 id="todaySetupHead" data-i18n="msp.today.setupTitle">Make SI Player yours</h2><p data-i18n="msp.today.setupText">Start with one app, add a reading, then connect a device when you are ready.</p></div>
+        <ol class="setup-steps">
+          <li><span>1</span><div><strong data-i18n="msp.today.stepOne">Open an app</strong><small data-i18n="msp.today.stepOneText">See a live example and its normal pattern.</small></div><button type="button" class="btn btn-main" id="todayOpenApp" data-i18n="msp.today.openApp">Open an app</button></li>
+          <li><span>2</span><div><strong data-i18n="msp.today.stepTwo">Type a real reading</strong><small data-i18n="msp.today.stepTwoText">Your first number makes the app personal.</small></div><button type="button" class="btn" id="todayTypeReading" data-i18n="msp.today.typeReading">Type a reading</button></li>
+          <li><span>3</span><div><strong data-i18n="msp.today.stepThree">Connect a device</strong><small data-i18n="msp.today.stepThreeText">Use a sensor or a secure web feed when you have one.</small></div><button type="button" class="btn" id="todayConnectDevice" data-i18n="msp.today.connectDevice">Connect a device</button></li>
+        </ol>
+        <button type="button" class="link setup-dismiss" id="todayDismiss" data-i18n="msp.today.dismiss">Hide setup guide</button>
+      </section>
+      <section class="today-apps" aria-labelledby="todayAppsHead">
+        <div class="today-section-head"><div><p class="eyebrow" data-i18n="msp.today.appsEyebrow">YOUR APPS</p><h2 id="todayAppsHead" data-i18n="msp.today.appsTitle">What your apps see</h2></div><button type="button" class="btn" data-view="shelf" data-i18n="msp.today.seeAll">See all apps</button></div>
+        <ul class="today-app-list" id="todayAppList"></ul>
+        <div class="blank" id="todayEmpty" hidden><h3 data-i18n="msp.today.noApps">No apps yet</h3><p data-i18n="msp.today.noAppsText">Choose a ready-made app and it will appear here.</p><button type="button" class="btn btn-main" data-view="store" data-i18n="msp.today.openStore">Open the Store</button></div>
+      </section>
     </section>
 
     <section data-panel="shelf" aria-labelledby="shelfHead">
