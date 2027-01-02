@@ -33,3 +33,4 @@ async function iconButtons(list) {
 await loadWords();
 const icons = document.getElementById('iconList');
 if (icons) iconButtons(icons).catch((err) => { icons.textContent = String(err?.message || err); });
+
