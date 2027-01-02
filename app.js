@@ -1,6 +1,6 @@
 // SI Player: the shelf of apps, one open app, the inbox and settings.
 import './config.js?v=2';
-import { loadWords, t } from './words.js?v=5';
+import { loadWords, t } from './words.js?v=6';
 import { getRuntimeStorage } from '../runtime_storage.js';
 import { viewOf, tick, refreshLive, simOf, warnOf, metricName, fmtMetric, fmtHours, insightLine, forgetApp, setFeedListener, snapshotFeed, restoreFeed, addReading, STATE_RANK } from '../player_runtime.js?v=5';
 import { answer, SUGGESTIONS, suggestion } from '../player_ask.js?v=5';
@@ -27,7 +27,7 @@ const tiles = new Map();
 const phone = { id: null, source: null, timer: 0 };
 let lib = { apps: [], inbox: [], requests: [], trials: {}, contact: {}, removed: {}, clearedAt: 0, learningPolicy: policyDefaults() };
 let openId = null;
-let view = 'shelf';
+let view = 'today';
 let bigDial = null;
 let back = 0; // how many readings back the look-back control points
 let saveTimer = 0;
@@ -86,7 +86,7 @@ function tidy(data) {
     apps, inbox: Array.isArray(data?.inbox) ? data.inbox.filter((m) => m?.id && m.text) : [],
     requests: Array.isArray(data?.requests) ? data.requests : [], trials: data?.trials || {}, contact: data?.contact || {},
     removed: { ...(data?.removed || {}) }, clearedAt: Number(data?.clearedAt) || 0, routine: normalizeRoutine(data?.routine),
-    learningPolicy: policyDefaults(data?.learningPolicy),
+    learningPolicy: policyDefaults(data?.learningPolicy), setupDismissed: Boolean(data?.setupDismissed),
   };
 }
 
@@ -179,6 +179,49 @@ function askAll(question) {
 }
 
 /* ---------- Views ---------- */
+function openTodayApp(action = 'open') {
+  const app = lib.apps.find((item) => !isLocked(item)) || lib.apps[0];
+  if (!app) { show('store'); return; }
+  if (action !== 'open' && app.licence === 'sample') { Object.assign(app, { licence: 'trial', trialEndsAt: Date.now() + 7 * 86400000 }); save(); }
+  openApp(app.id);
+  if (action === 'reading') setTimeout(() => $('typeInput').focus(), 0);
+  if (action === 'device') setTimeout(() => $(itemOf(app.storeId)?.phone ? 'phoneBtn' : 'feedInput').focus(), 0);
+}
+function renderToday() {
+  const apps = lib.apps.filter((app) => !isLocked(app));
+  const views = apps.map((app) => ({ app, v: look(app) }));
+  const attention = views.filter(({ v }) => STATE_RANK[v.state] >= STATE_RANK.ADVISE).length;
+  const primary = views.find(({ v }) => STATE_RANK[v.state] >= STATE_RANK.ADVISE) || views[0];
+  const live = views.filter(({ v }) => v.source === 'live').length;
+  const fresh = views.map(({ v }) => v.at).filter(Number.isFinite).sort((a, b) => b - a)[0];
+
+  $('todayStatus').textContent = !views.length ? t('msp.today.noAppsShort') : attention ? t('msp.today.attention') : t('msp.today.calm');
+  $('todayStatusDetail').textContent = !views.length
+    ? t('msp.today.noAppsDetail')
+    : attention ? t('msp.today.statusAttentionDetail', { n: attention }) : t('msp.today.statusCalmDetail', { n: views.length });
+  $('todayAttention').textContent = String(attention);
+  $('todayWatching').textContent = String(views.length);
+  $('todayFresh').textContent = fresh ? t('msp.today.freshNow') : t('msp.today.freshWaiting');
+  $('todayFreshDetail').textContent = fresh
+    ? t('msp.today.lastReading', { time: new Date(fresh).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) })
+    : t(live ? 'msp.today.localSource' : 'msp.today.sampleSource');
+  $('todaySetup').hidden = Boolean(lib.setupDismissed);
+  $('todayEmpty').hidden = views.length > 0;
+  $('todayAppList').replaceChildren(...views.slice(0, 4).map(({ app, v }) => {
+    const li = make('li', 'today-app-row');
+    const button = make('button', 'today-app-button');
+    button.type = 'button';
+    button.dataset.tone = app.tone;
+    const copy = make('span', 'today-app-copy');
+    copy.append(make('strong', '', app.name), make('small', '', `${stateWord(app, v)} · ${tagOf(app, v)}`));
+    const value = make('b', 'today-app-value', valueParts(app, v));
+    button.append(copy, value);
+    button.addEventListener('click', () => openApp(app.id));
+    li.append(button);
+    return li;
+  }));
+  if (primary) $('todayStatus').dataset.tone = primary.app.tone;
+}
 function show(next) {
   view = next;
   document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== next; });
@@ -191,6 +234,7 @@ function show(next) {
 }
 
 function render() {
+  if (view === 'today') renderToday();
   if (view === 'shelf') renderShelf();
   if (view === 'store') renderStore();
   if (view === 'plan') renderRoutine();
@@ -534,6 +578,10 @@ function bind() {
   document.querySelectorAll('button[data-view]').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
   document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
   $('appBack').addEventListener('click', () => show('shelf'));
+  $('todayOpenApp').addEventListener('click', () => openTodayApp());
+  $('todayTypeReading').addEventListener('click', () => openTodayApp('reading'));
+  $('todayConnectDevice').addEventListener('click', () => openTodayApp('device'));
+  $('todayDismiss').addEventListener('click', () => { lib.setupDismissed = true; save(); renderToday(); });
   $('allForm').addEventListener('submit', (e) => { e.preventDefault(); askAll($('allInput').value.trim()); });
   $('askForm').addEventListener('submit', (e) => { e.preventDefault(); ask($('askInput').value); $('askInput').value = ''; });
   $('lookBack').addEventListener('input', (e) => { back = Number(e.target.max) - Number(e.target.value); const a = current(); if (a) paintLookBack(a, look(a)); });
@@ -640,7 +688,7 @@ export async function start() {
   initAccount(shared).catch((err) => console.warn('Braid ID unavailable', err));
   initRoutine(shared);
   const store = initStore(shared);
-  show('shelf');
+  show('today');
   setInterval(beat, 4000);
   setInterval(refreshFeeds, 60000);
   refreshFeeds();
