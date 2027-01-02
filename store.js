@@ -2,9 +2,9 @@
 // Codes, requests and payments are handled by the BraidMesh site (see config.js).
 import { IN_APP_STORE, TRIAL_DAYS } from './config.js';
 import { t } from './words.js';
-import { cloudStatus, cloudLatest, prices, startCheckout, verifyCheckout, sendRequest, requestReplies } from '../player_cloud.js?v=4';
-import { decodePkg, findByCode } from '../player_delivery.js?v=3';
-import { simOf } from '../player_runtime.js?v=5';
+import { cloudStatus, cloudLatest, prices, startCheckout, verifyCheckout, sendRequest, requestReplies } from './player_cloud.js?v=5';
+import { decodePkg, findByCode } from './player_delivery.js?v=3';
+import { simOf } from './player_runtime.js?v=5';
 import { STORE, coverOf, itemOf, nameOf, packageFor } from './catalog.js';
 import { createDial, drawDial } from './dial.js';
 import { normalizeRoutine } from './routine.js?v=2';
@@ -375,4 +375,3 @@ export async function initStore(context) {
   await checkUpdates().catch(() => {});
   setInterval(() => { if (!document.hidden) { syncRequests(); checkPlans(); } }, 5 * 60000);
 }
-
