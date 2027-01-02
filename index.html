@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-  <link rel="stylesheet" href="app.css?v=10-today">
+  <link rel="stylesheet" href="app.css?v=11-model-tools">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="msp.skip">Skip to content</a>
@@ -175,12 +175,38 @@
             <button type="button" class="btn" id="packetBtn" data-i18n="msp.learning.packet">Export learning packet</button>
           </div>
           <p class="note" id="intelligenceMsg" role="status"></p>
+          <section class="model-tools" aria-labelledby="modelToolsHead">
+            <div class="model-tools-head"><div><h3 id="modelToolsHead" data-i18n="msp.learning.validationTitle">Validation and package</h3><p class="small" data-i18n="msp.learning.validationText">Inspect local model scores, export a package for this Player, or validate one before importing it.</p></div></div>
+            <canvas id="validationChart" class="validation-chart" role="img" data-i18n-aria-label="msp.learning.validationChart" aria-label="Model validation chart"></canvas>
+            <div class="chart-actions" role="group" data-i18n-aria-label="msp.learning.chartControls" aria-label="Chart controls">
+              <button type="button" class="btn" id="chartZoomOut" data-i18n="msp.learning.zoomOut">Zoom out</button>
+              <button type="button" class="btn" id="chartZoomReset" data-i18n="msp.learning.zoomReset">Reset chart</button>
+              <button type="button" class="btn" id="chartZoomIn" data-i18n="msp.learning.zoomIn">Zoom in</button>
+            </div>
+            <p class="small" id="validationSummary"></p>
+            <div class="row"><button type="button" class="btn btn-main" id="packageExportBtn" data-i18n="msp.learning.exportPackage">Export SI package</button><label class="btn" for="packageImportInput" data-i18n="msp.learning.importPackage">Import and validate package</label><input class="sr" id="packageImportInput" type="file" accept=".json,application/json"></div>
+            <p class="note" id="packageMsg" role="status" aria-live="polite"></p>
+          </section>
         </details>
         <section class="block" id="dataBlock">
           <h2 data-i18n="msp.app.dataTitle">Give it readings</h2>
           <div id="phoneRow" hidden><button type="button" class="btn btn-main" id="phoneBtn"></button><p class="small" data-i18n="msp.app.phoneText">Uses this device's own sensor while the app is open. Only the numbers are kept.</p></div>
           <form id="typeForm" novalidate><label for="typeInput" id="typeLabel"></label><div class="joined"><input id="typeInput" inputmode="decimal" autocomplete="off"><button type="submit" class="btn" data-i18n="msp.app.add">Add reading</button></div></form>
           <form id="feedForm" novalidate><label for="feedInput" data-i18n="msp.app.feed">Or connect a web address</label><div class="joined"><input id="feedInput" type="url" inputmode="url" placeholder="https://" autocomplete="off"><button type="submit" class="btn" data-i18n="msp.app.connect">Connect</button></div></form>
+          <section class="feed-tools" aria-labelledby="wsHead">
+            <h3 id="wsHead" data-i18n="msp.app.wsTitle">Live WebSocket feed</h3>
+            <p class="small" data-i18n="msp.app.wsText">Use a ws:// or wss:// channel for live readings. Reconnect settings are saved for this app.</p>
+            <form id="wsForm" novalidate>
+              <label for="wsInput" data-i18n="msp.app.wsUrl">WebSocket address</label>
+              <div class="joined"><input id="wsInput" type="url" inputmode="url" placeholder="wss://" autocomplete="off"><button type="submit" class="btn" id="wsConnect" data-i18n="msp.app.wsConnect">Connect live feed</button></div>
+            </form>
+            <div class="ws-settings">
+              <label class="check"><input type="checkbox" id="wsReconnect" checked><span data-i18n="msp.app.wsReconnect">Reconnect automatically</span></label>
+              <label for="wsAttempts"><span data-i18n="msp.app.wsAttempts">Retry attempts</span><input id="wsAttempts" type="number" min="0" max="20" step="1" inputmode="numeric" value="6"></label>
+              <label for="wsDelay"><span data-i18n="msp.app.wsDelay">Retry delay (seconds)</span><input id="wsDelay" type="number" min="1" max="120" step="1" inputmode="numeric" value="5"></label>
+            </div>
+            <div class="row"><button type="button" class="btn" id="wsDisconnect" data-i18n="msp.app.wsDisconnect">Disconnect WebSocket</button><span class="small" id="wsStatus" role="status"></span></div>
+          </section>
           <p class="note" id="dataMsg" role="status"></p>
           <button type="button" class="link" id="sampleBtn" data-i18n="msp.app.useSample">Go back to sample readings</button>
         </section>
