@@ -1,5 +1,5 @@
 // WebSocket controls for the newer SI Player. Keeps reconnect policy beside the feed UI.
-import { connectWebSocket, disconnectWebSocket } from '../player_runtime.js?v=5';
+import { connectWebSocket, disconnectWebSocket } from './player_runtime.js?v=5';
 import { t } from './words.js?v=6';
 
 const number = (id, fallback, min, max) => Math.max(min, Math.min(max, Number(document.getElementById(id)?.value) || fallback));
