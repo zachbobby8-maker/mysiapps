@@ -1,0 +1,11 @@
+import { SIEngine } from './si_core.js';
+import { t } from './i18n.js';
+const brains = new Map();
+export const BRAIN_SETTINGS = Object.freeze({ warmup: 48, monitorAfter: 96, period: 24 });
+export function freshBrain() { return { eng: new SIEngine({ dims: 1, period: 24, primary: 0, warmup: 48, seed: 7 }), tail: [], fed: 0 }; }
+export function feed(b, v) { b.eng.step([v]); b.fed += 1; b.tail.push(v); if (b.tail.length > 6) b.tail.shift(); if (b.eng.mode === 'learn' && b.eng.learnSamples >= 96) b.eng.setMode('monitor'); }
+export function syncBrain(id, series) { const clean = (series || []).filter(Number.isFinite); let b = brains.get(id); if (!b) { b = freshBrain(); brains.set(id, b); } if (b.tail.length && clean.length < b.fed) { b = freshBrain(); brains.set(id, b); } for (let i = Math.max(0, b.fed); i < clean.length; i += 1) feed(b, clean[i]); return b.eng.snapshot(); }
+export function forgetBrain(id) { brains.delete(id); }
+export function brainForecast(snap, { now, warn, falling, hpr }) { if (!snap || !snap.ready || !Number.isFinite(now)) return null; const p = snap.traj?.[Math.min(snap.traj.length - 1, Math.max(0, Math.round(24 / (hpr || 1)) - 1))]; if (!p) return null; const rate = (p.mid - now) / 24; let eta = null; if (falling ? now <= warn : now >= warn) eta = 0; else if (falling && rate < 0) eta = (now - warn) / -rate; else if (!falling && rate > 0) eta = (warn - now) / rate; return { rate, next: now + rate * 24, eta, band: (p.hi - p.lo) / 2, gate: false, caution: false, unusual: false }; }
+function statusLine(snap) { if (!snap) return t('siPlayer.brain.waiting'); if (!snap.ready) return t('siPlayer.brain.warming', { n: snap.warmLeft }); return t('siPlayer.brain.status.normal'); }
+export function renderBrain(view) { const snap = view.brain || null; const statusEl = document.getElementById('plBrainStatus'); if (!statusEl) return; statusEl.textContent = statusLine(snap); const gateEl = document.getElementById('plBrainGate'); gateEl.dataset.state = snap?.action || 'none'; gateEl.textContent = !snap?.ready ? t('siPlayer.brain.gate.warming') : t('siPlayer.brain.gate.predict'); const list = document.getElementById('plBrainModels'); if (list) list.replaceChildren(...(snap?.models || []).map((m) => { const li = document.createElement('li'); li.textContent = `${m.id} · ${m.status}`; return li; })); }
