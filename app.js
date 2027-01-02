@@ -1,16 +1,16 @@
 // SI Player: the shelf of apps, one open app, the inbox and settings.
 import './config.js?v=2';
 import { loadWords, t } from './words.js?v=6';
-import { getRuntimeStorage } from '../runtime_storage.js';
-import { viewOf, tick, refreshLive, simOf, warnOf, metricName, fmtMetric, fmtHours, insightLine, forgetApp, setFeedListener, snapshotFeed, restoreFeed, addReading, STATE_RANK } from '../player_runtime.js?v=5';
-import { answer, SUGGESTIONS, suggestion } from '../player_ask.js?v=5';
-import { askCollective } from '../player_extras.js?v=5';
-import { downloadJSON } from '../player_delivery.js?v=3';
-import { startSource } from '../si_sources.js';
+import { getRuntimeStorage } from './runtime_storage.js';
+import { viewOf, tick, refreshLive, simOf, warnOf, metricName, fmtMetric, fmtHours, insightLine, forgetApp, setFeedListener, snapshotFeed, restoreFeed, addReading, STATE_RANK } from './player_runtime.js?v=5';
+import { answer, SUGGESTIONS, suggestion } from './player_ask.js?v=6';
+import { askCollective } from './player_extras.js?v=5';
+import { downloadJSON } from './player_delivery.js?v=3';
+import { startSource } from './si_sources.js';
 import { TONES, itemOf, packageFor, turnOf } from './catalog.js';
 import { createDial, drawDial, markDial, ageAt } from './dial.js';
 import { renderHow } from './how.js';
-import { renderBrain } from '../player_brain.js?v=2';
+import { renderBrain } from './player_brain.js?v=3-standalone-home';
 import { policyDefaults, downloadPassport, downloadLearningPacket, policySummary, modelLabel } from './model_intelligence.js?v=1';
 import { bindModelTools } from './model_tools.js?v=5';
 import { bindFeedTools } from './feed_tools.js?v=2';
