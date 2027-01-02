@@ -1,31 +1,11 @@
 {
-  "redirects": [
-    { "source": "/terminal", "destination": "/osseos_bridge.html", "permanent": false },
-    { "source": "/render", "destination": "/osseos_bridge.html", "permanent": false },
-    { "source": "/biophysics", "destination": "/osseos_bridge.html", "permanent": false }
-  ],
-  "rewrites": [
-    { "source": "/mysiplayer", "destination": "/mysiplayer/index.html" },
-    { "source": "/mysiplayer/", "destination": "/mysiplayer/index.html" },
-    { "source": "/api/foundry-inbox", "destination": "/api/foundry?op=inbox" },
-    { "source": "/api/foundry-pull", "destination": "/api/foundry?op=pull" },
-    { "source": "/api/foundry-sign", "destination": "/api/foundry?op=sign" },
-    { "source": "/api/foundry-verify", "destination": "/api/foundry?op=verify" },
-    { "source": "/api/foundry-jobs", "destination": "/api/foundry?op=jobs" },
-    { "source": "/api/foundry-workspaces", "destination": "/api/foundry?op=workspace" },
-    { "source": "/api/foundry-schedule", "destination": "/api/foundry?op=schedule" },
-    { "source": "/api/player-checkout", "destination": "/api/player?op=checkout" },
-    { "source": "/api/player-claim", "destination": "/api/player?op=claim" },
-    { "source": "/api/player-publish", "destination": "/api/player?op=publish" },
-    { "source": "/api/player-request", "destination": "/api/player?op=request" },
-    { "source": "/api/player-watch", "destination": "/api/player?op=watch" },
-    { "source": "/api/si-catalog", "destination": "/api/catalog?op=list" },
-    { "source": "/api/si-catalog-publish", "destination": "/api/catalog?op=publish" },
-    { "source": "/api/learning/consent", "destination": "/api/learning?op=consent" },
-    { "source": "/api/learning/update", "destination": "/api/learning?op=update" },
-    { "source": "/api/learning/aggregate", "destination": "/api/learning?op=aggregate" },
-    { "source": "/api/models/evaluate", "destination": "/api/models?op=evaluate" },
-    { "source": "/api/models/latest", "destination": "/api/models?op=latest" },
-    { "source": "/api/models/promote", "destination": "/api/models?op=promote" }
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
   ]
 }
