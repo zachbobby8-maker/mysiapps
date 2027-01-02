@@ -16,6 +16,22 @@ const algorithm = (name) => name === 'Ed25519'
 
 const decodeBase64 = (value) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
 
+// Keep the standalone deployment compatible with the root SI Player runtime.
+// Feed objects may use a channel id, key, label, or positional index.
+export function mapChannels(values, mapping, dims) {
+  const rows = Array.isArray(mapping) ? mapping : [];
+  return Array.from({ length: dims || rows.length || 1 }, (_, index) => {
+    const row = rows[index] || {};
+    const candidates = [row.id, row.key, row.label, String(index)];
+    for (const key of candidates) {
+      if (values && Object.prototype.hasOwnProperty.call(values, key) && Number.isFinite(Number(values[key]))) {
+        return Number(values[key]);
+      }
+    }
+    return 0;
+  });
+}
+
 async function verifySignature(document) {
   try {
     const signature = document?.signature;
