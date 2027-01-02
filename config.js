@@ -10,3 +10,4 @@ globalThis.SI_PLAYER_HOME = window.location.origin + window.location.pathname;
 // because those stores have their own payment rules for digital goods.
 export const IN_APP_STORE = ['android', 'ios'].includes(new URLSearchParams(window.location.search).get('app'));
 export const TRIAL_DAYS = 7;
+
