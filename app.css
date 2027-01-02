@@ -140,6 +140,15 @@ input:not([type="checkbox"], [type="range"], [type="file"]), select, textarea { 
 .brain-models li[data-status="rejected"] { opacity: .62; }
 .brain-memory { margin-top: -1px; }
 .intelligence-actions { padding-top: var(--s2); }
+.feed-tools, .model-tools { display: grid; gap: var(--s2); padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--corner); background: var(--sheet); }
+.feed-tools h3, .model-tools h3 { font-size: 1rem; }
+.ws-settings { display: grid; gap: var(--s2); }
+.ws-settings label:not(.check) { display: grid; gap: var(--s1); margin: 0; }
+.ws-settings input { min-height: 44px; }
+.model-tools-head { display: flex; justify-content: space-between; gap: var(--s2); }
+.validation-chart { display: block; width: 100%; height: 248px; border: 1px solid var(--rule); border-radius: var(--corner); background: var(--sheet); }
+.chart-actions { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.chart-actions .btn { min-height: 40px; padding: 7px 12px; font-size: .86rem; }
 .learning-settings { background: var(--sheet); padding: var(--s3) !important; border: 0 !important; border-radius: var(--corner); }
 .learning-settings > p { max-width: 56ch; }
 .privacy-callout { display: grid; gap: 3px; padding: var(--s2) var(--s3); border-left: 4px solid var(--forest); background: var(--room); }
