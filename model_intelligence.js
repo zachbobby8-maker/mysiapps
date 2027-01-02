@@ -90,3 +90,4 @@ export function tournamentText(view) {
   if (!snap?.models?.length) return t('msp.learning.noTournament');
   return t('msp.learning.leading', { model: championLabel(view) });
 }
+
