@@ -206,3 +206,4 @@ export function fromJEPABundle(bundle) {
   const model = new TemporalJEPA(bundle?.config || {});
   return model.loadBundle(bundle);
 }
+
