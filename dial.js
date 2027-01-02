@@ -99,3 +99,4 @@ export function ageAt(dial, event) {
   const ring = Math.max(0, Math.round((EDGE - Math.hypot(x, y)) / GAP - part));
   return Math.max(0, Math.min(dial.count - 1, Math.round((part + ring) * dial.turn)));
 }
+
