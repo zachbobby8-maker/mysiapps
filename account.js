@@ -198,7 +198,7 @@ async function syncNow() {
       const blob = await lock({ id: s.id, name: s.name, lib: packUp(lib) }, s.base, SYNC);
       if (session !== s) return;
       try {
-        s.at = (await api({ body: { id: s.id, lookup: s.lookup, slot: 'player', base: s.at || 0, blob } })).at;
+        s.at = (await api({ body: { id: s.id, lookup: s.lookup, slot: 'player', base: s.at || 0, blob, meta: { name: s.name, source: 'SI Player' } } })).at;
         s.sig = sig;
         break;
       } catch (err) { if (err.message !== 'changed' || turn === 2) throw err; } // another device saved first: join and retry
@@ -310,7 +310,7 @@ function create(event) {
     const lookup = await lookupFor(id, pass);
     const base = await baseFor(pass);
     const blob = await lock({ bid: { id, name, created: Date.now(), devices: [] }, data: {}, at: Date.now() }, base, BACKUP);
-    try { await api({ body: { id, lookup, blob } }); } catch (err) { if (err.message === 'taken') { draftId = newId(); $('newId').value = draftId; } throw err; }
+    try { await api({ body: { id, lookup, blob, meta: { name, createdAt: Date.now(), source: 'SI Player' } } }); } catch (err) { if (err.message === 'taken') { draftId = newId(); $('newId').value = draftId; } throw err; }
     session = { id, name, lookup, base, at: 0, sig: '', savedAt: 0 };
     draftId = '';
     await remember();
@@ -373,4 +373,3 @@ export async function initAccount(context) {
   paint();
   await sync();
 }
-
