@@ -2,7 +2,7 @@
 // Everything is locked with the passphrase on this device before it is sent, in the same way as
 // Braid ID on the BraidMesh site, so one ID works in both places. The passphrase is never saved.
 import { t } from './words.js';
-import { forgetApp, restoreFeed } from '../player_runtime.js?v=5';
+import { forgetApp, restoreFeed } from './player_runtime.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const BACKUP = 'braidmesh.braid-id-backup';
