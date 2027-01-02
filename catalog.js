@@ -1,8 +1,8 @@
 // The 13 store apps. Each one follows a single reading on the shared BraidMesh engine.
-import { demoPackage } from '../player_runtime.js?v=5';
-import { createEngine, SIMS } from '../sil_engine.js?v=1';
-import { INTENTS } from '../sil_lang.js?v=1';
-import { cleanKind, cycleOf, defaultLimit, kindSim } from '../si_kind.js?v=1';
+import { demoPackage } from './player_runtime.js?v=5';
+import { createEngine, SIMS } from './sil_engine.js?v=1';
+import { INTENTS } from './sil_lang.js?v=1';
+import { cleanKind, cycleOf, defaultLimit, kindSim } from './si_kind.js?v=1';
 import { t } from './words.js';
 
 // tone: sleeve colour. phone: which device sensor can feed it, and how to turn its output into one number.
