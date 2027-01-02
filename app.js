@@ -12,6 +12,8 @@ import { createDial, drawDial, markDial, ageAt } from './dial.js';
 import { renderHow } from './how.js';
 import { renderBrain } from '../player_brain.js?v=2';
 import { policyDefaults, downloadPassport, downloadLearningPacket, policySummary, modelLabel } from './model_intelligence.js?v=1';
+import { bindModelTools } from './model_tools.js?v=5';
+import { bindFeedTools } from './feed_tools.js?v=2';
 import { createLearningClient } from './learning_cloud.js?v=2';
 import { initStore, isLocked, daysLeft, openCode, openItem, renderStore, renderRequests, applyUpdate } from './store.js?v=2';
 import { initAccount, keyOf, primeChanges, stampChanges } from './account.js';
@@ -33,6 +35,8 @@ let back = 0; // how many readings back the look-back control points
 let saveTimer = 0;
 let installEvent = null;
 let deviceModelCheckedAt = 0;
+let modelTools = null;
+let feedTools = null;
 
 const learning = createLearningClient({ storage, onStatus: (key) => {
   const messages = { sent: 'msp.devices.sent', private: 'msp.devices.private', offline: 'msp.devices.offline', refreshed: 'msp.devices.refreshed', fail: 'msp.devices.fail' };
@@ -68,7 +72,7 @@ function save() { if (!saveTimer) saveTimer = setTimeout(writeNow, 500); }
 function newApp(pkg, meta = {}) {
   return {
     id: uid('a'), storeId: '', sourceId: pkg.customer?.id || '', name: pkg.customer?.name || '', tone: TONES[lib.apps.length % TONES.length],
-    units: 'metric', source: 'demo', feedUrl: '', alerts: { on: true, level: 'ADVISE' }, version: 1, licence: 'oneTime',
+    units: 'metric', source: 'demo', feedUrl: '', wsSettings: { reconnect: true, reconnectAttempts: 6, reconnectDelayMs: 5000 }, alerts: { on: true, level: 'ADVISE' }, version: 1, licence: 'oneTime',
     pkg, lastState: 'SILENT', installedAt: Date.now(), ...meta,
   };
 }
@@ -79,6 +83,7 @@ function tidy(data) {
     if (!TONES.includes(app.tone)) app.tone = TONES[0];
     if (app.licence === 'demo') { app.licence = 'trial'; app.trialEndsAt ||= Date.now() + 7 * 86400000; }
     app.alerts = { on: true, level: 'ADVISE', ...(a.alerts || {}) };
+    app.wsSettings = { reconnect: true, reconnectAttempts: 6, reconnectDelayMs: 5000, ...(a.wsSettings || {}) };
     return app;
   });
   apps.forEach((a, i) => { if (!data.apps[i]?.tone) a.tone = TONES[i % TONES.length]; });
@@ -274,6 +279,8 @@ function openApp(id) {
   }));
   renderChat();
   show('app');
+  feedTools?.load(app);
+  modelTools?.paint();
   $('main').focus({ preventScroll: true });
 }
 
@@ -316,6 +323,7 @@ function renderApp() {
   $('sampleBtn').hidden = app.source !== 'live';
   $('updateBtn').hidden = !app.update;
   if (app.update) $('updateBtn').textContent = t('msp.app.update', { v: app.update.version });
+  modelTools?.paint();
 }
 
 function paintLookBack(app, v) {
@@ -423,6 +431,24 @@ async function exportPacket(app = packetApp(), target = 'learningMsg') {
     await downloadLearningPacket(app, look(app), p);
     $(target).textContent = t('msp.learning.packetDone');
   } catch { $(target).textContent = t('msp.learning.exportFail'); }
+}
+
+function installImportedPackage(pkg) {
+  const sourceId = String(pkg?.customer?.id || '');
+  if (!sourceId) return;
+  const existing = lib.apps.find((app) => app.sourceId === sourceId);
+  if (existing) {
+    existing.pkg = pkg;
+    existing.version = Math.max(existing.version || 1, Number(pkg.version) || 1);
+    existing.name = pkg.customer?.name || existing.name;
+    save(); render();
+    toast(t('msp.learning.packageUpdated', { name: existing.name }));
+    return;
+  }
+  const app = newApp(pkg, { sourceId, name: pkg.customer?.name || t('msp.untitled'), licence: 'oneTime' });
+  lib.apps.push(app);
+  save(); render();
+  toast(t('msp.learning.packageInstalled', { name: app.name }));
 }
 
 function renderChat() {
@@ -575,6 +601,8 @@ async function restoreBackup(event) {
 }
 
 function bind() {
+  feedTools = bindFeedTools({ getApp: current, save, render });
+  modelTools = bindModelTools({ getApp: current, getView: () => (current() ? look(current()) : null), render, onImport: installImportedPackage });
   document.querySelectorAll('button[data-view]').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
   document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
   $('appBack').addEventListener('click', () => show('shelf'));
