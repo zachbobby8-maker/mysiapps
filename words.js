@@ -1,5 +1,5 @@
 // Page wording with a small local fallback for standalone SI Player deployments.
-import { initTranslations, t as rootT } from '../i18n.js';
+import { initTranslations, t as rootT } from './i18n.js';
 
 const localFallback = {
   'msp.nav.today': 'Today',
