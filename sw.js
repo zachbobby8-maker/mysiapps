@@ -1,6 +1,6 @@
 // Keeps a copy of SI Player on the device so it opens with no signal.
 // The network always comes first, so new versions arrive on the next visit.
-const CACHE = 'mysiplayer-v9-devices-learning';
+const CACHE = 'mysiplayer-v10-standalone-home';
 const FILES = [
   './', './index.html', './app.css', './boot.js', './app.js', './learning_cloud.js', './routine.js', './account.js', './store.js', './catalog.js', './dial.js', './how.js', './words.js', './config.js',
   './privacy.html', './page.js', './site.webmanifest', './icon.svg', './icon-192.png',
