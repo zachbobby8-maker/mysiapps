@@ -144,3 +144,4 @@ export function tick() {
   });
 }
 export function initRoutine(context) { ctx = context; ctx.getLib().routine = normalizeRoutine(ctx.getLib().routine); $('routineEditToggle').addEventListener('click', () => { selected = selected === 'editor' ? '' : 'editor'; render(); }); $('routineAdd').addEventListener('click', addTask); $('routineSettings').addEventListener('submit', (event) => { event.preventDefault(); saveSettings(); }); render(); }
+
