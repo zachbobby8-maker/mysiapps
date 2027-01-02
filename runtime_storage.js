@@ -23,3 +23,4 @@ export function getRuntimeStorage() {
     async removeItem(key) { const removedLocally = localRemove(key); const sdk = platform(); if (!sdk) return removedLocally; try { await sdk.removeItem(key); return true; } catch (error) { if (isAuthorizationError(error)) storageDisabled = true; return removedLocally; } },
   };
 }
+
