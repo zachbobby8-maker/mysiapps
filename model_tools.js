@@ -1,7 +1,7 @@
 // Model package tools for the newer /mysiplayer/ app.
 // Packages are declarative JSON: settings, mappings and model evidence, never code.
 import { downloadJSON } from '../player_delivery.js?v=3';
-import { validatePlayerPackage } from '../si_jepa_package.js?v=1';
+import { validatePlayerPackage } from './si_jepa_package.js?v=2';
 import { t } from './words.js?v=6';
 
 const finite = (v) => Number.isFinite(Number(v));
