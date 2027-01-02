@@ -1,0 +1,8 @@
+import { getRuntimeStorage } from './runtime_storage.js';
+import { cloudClaim } from './player_cloud.js?v=5';
+export const REG_KEY = 'player.published.v1'; export const LICENCES = ['oneTime', 'monthly', 'custom', 'enterprise', 'offline', 'demo']; const ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; const storage = getRuntimeStorage();
+export function makeCode() { const bytes = crypto.getRandomValues(new Uint8Array(8)); let s = ''; bytes.forEach((b) => { s += ALPH[b % ALPH.length]; }); return `BM-${s.slice(0, 4)}-${s.slice(4)}`; }
+export function normCode(input) { let c = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.startsWith('BM') && c.length === 10) c = c.slice(2); return c.length === 8 ? `BM-${c.slice(0, 4)}-${c.slice(4)}` : null; }
+export function downloadJSON(obj, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+export async function decodePkg(str) { const s = String(str || ''); const bin = atob(s.slice(1).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length - 1) % 4) % 4)); const pkg = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))); if (!pkg || pkg.format !== 'braidmesh.si-package') throw new Error('badlink'); return pkg; }
+export async function findByCode(input) { const code = normCode(input); if (!code) throw new Error('badcode'); if (!storage) throw new Error('unknowncode'); const raw = await storage.getItem(REG_KEY); const list = raw ? JSON.parse(raw) : []; const found = Array.isArray(list) ? list.find((x) => x.code === code) : null; if (found) return found; return cloudClaim(code); }
