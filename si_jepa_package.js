@@ -93,3 +93,4 @@ export async function validatePlayerPackage(input, { verifySignature: shouldVeri
     reason: ok ? '' : checks.find((check) => !check.ok)?.key || 'invalid',
   };
 }
+
