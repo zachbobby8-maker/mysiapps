@@ -86,3 +86,4 @@ export function download(name, data) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
