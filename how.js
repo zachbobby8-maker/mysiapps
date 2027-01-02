@@ -1,7 +1,7 @@
 // "How this app predicts": plain facts about the engine behind the open app.
 // Every number comes from that app's own readings; nothing here is a fixed claim.
 import { t } from './words.js';
-import { fmtMetric } from '../player_runtime.js?v=5';
+import { fmtMetric } from './player_runtime.js?v=5';
 
 const NEEDED = 73; // 48 readings to learn the scale, then 24 scored predictions (see si_core.js)
 const $ = (id) => document.getElementById(id);
